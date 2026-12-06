@@ -513,7 +513,8 @@ rl.on('line', (line) => lines.push(line));
 rl.on('close', () => {
     const n = parseInt(lines[0]);
     const firstBad = parseInt(lines[1]);
-    const isBadVersion = (v) => v >= firstBad;
+    // Global, so the learner's firstBadVersion can call it.
+    globalThis.isBadVersion = (v) => v >= firstBad;
     const result = firstBadVersion(n);
     console.log(result);
 });""",

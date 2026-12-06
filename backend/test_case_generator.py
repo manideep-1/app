@@ -137,6 +137,12 @@ def _numeric_line_variations(base_line: str, max_items: int = 48) -> List[str]:
     if nums is None:
         return []
     out: List[str] = []
+    if len(nums) == 1:
+        # Scalar input (e.g. "n"): vary the number itself; array-shaped candidates would be malformed here.
+        v = nums[0]
+        for cand in list(range(1, 17)) + [v + d for d in (-3, -2, -1, 1, 2, 3, 5, 8)]:
+            out.append(str(cand))
+        return _dedupe_keep_order(out)[:max_items]
     out.extend(_edge_candidates_arrays())
     if nums:
         out.append(" ".join(str(x) for x in nums))
@@ -456,6 +462,43 @@ def candidate_inputs_from_existing(
     return candidates[:max_candidates]
 
 
+# Outputs that are artifacts of one language's runtime, not real answers (e.g. Python printing None / -inf
+# for an input the problem never allows). A generated case with such an output is never trustworthy.
+_ARTIFACT_OUTPUT_TOKENS = {
+    "none", "null", "undefined", "nan", "inf", "-inf", "infinity", "-infinity",
+}
+
+
+MAX_GENERATED_INPUT_CHARS = 2000
+MAX_GENERATED_OUTPUT_CHARS = 4000
+
+
+def is_plausible_generated_case(input_str: str, output_str: str) -> bool:
+    """Cheap sanity filter for machine-generated cases (curated seed cases are exempt).
+
+    Rejects empty inputs, empty outputs (ambiguous across languages: '' vs '[]' vs 'null') and
+    outputs that are language-runtime artifacts or error text.
+    """
+    if not (input_str or "").strip():
+        return False
+    out = (output_str or "").strip()
+    if not out:
+        return False
+    # Keep generated cases small: huge outputs (e.g. all permutations of 12 items) bloat the problem document.
+    if len(input_str) > MAX_GENERATED_INPUT_CHARS or len(out) > MAX_GENERATED_OUTPUT_CHARS:
+        return False
+    low = out.lower()
+    tokens = low.replace(",", " ").replace("[", " ").replace("]", " ").split()
+    # "null"/"none" are legitimate inside serialized trees or design-problem outputs, but not as the whole answer.
+    if tokens and all(tok in _ARTIFACT_OUTPUT_TOKENS for tok in tokens):
+        return False
+    if any(tok in _ARTIFACT_OUTPUT_TOKENS - {"none", "null"} for tok in tokens):
+        return False
+    if "traceback" in low or "error" in low or "exception" in low:
+        return False
+    return True
+
+
 def build_full_code_python(solution_code: str, driver_code: str) -> str:
     """Combine solution and driver for Python (driver reads stdin, calls solution)."""
     sol = (solution_code or "").strip()
@@ -532,7 +575,7 @@ def generate_hidden_cases(
         if _normalize_ws(inp) in existing_inputs_norm:
             continue
         out = run_solution_for_input(full_code, "python", inp, executor)
-        if out is None:
+        if out is None or not is_plausible_generated_case(inp, out):
             continue
         key = (inp.strip(), out)
         if key in existing_keys:

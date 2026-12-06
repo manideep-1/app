@@ -1,0 +1,542 @@
+TOTAL 928 Counter({('python', 'ok'): 116, ('javascript', 'ok'): 116, ('typescript', 'NO_SOLUTION_CODE'): 116, ('go', 'runtime_error'): 86, ('c', 'NO_SOLUTION_CODE'): 85, ('csharp', 'runtime_error'): 59, ('cpp', 'runtime_error'): 52, ('java', 'ok'): 51, ('java', 'runtime_error'): 49, ('csharp', 'ok'): 41, ('cpp', 'ok'): 36, ('c', 'runtime_error'): 31, ('go', 'ok'): 27, ('cpp', 'wrong_answer'): 24, ('java', 'wrong_answer'): 16, ('csharp', 'wrong_answer'): 16, ('cpp', 'memory_limit_exceeded'): 4, ('go', 'wrong_answer'): 3})
+typescript NO_SOLUTION_CODE       3Sum :: 
+java       wrong_answer           3Sum :: 2/3 in='-1 0 1 2 -1 -4' exp='-1 -1 2\n-1 0 1' got='-1 0 1\n-1 2 -1\n0 1 -1'
+cpp        wrong_answer           3Sum :: 2/3 in='-1 0 1 2 -1 -4' exp='-1 -1 2\n-1 0 1' got='-1 0 1\n-1 2 -1\n0 1 -1'
+c          runtime_error          3Sum :: 0/3 in='-1 0 1 2 -1 -4' exp='-1 -1 2\n-1 0 1' got="Runtime Error: /workspace/code.c: In function 'threeSum':\n/workspace/code.c:5:5: error: implicit declaration of function 'qsort' [-Wimplicit-function-declaration]\n    5 |     qsort(nums, n, sizeof(int), cmp);\n      |     ^~~~~\n/workspace/code.c:6:24: error: im"
+go         wrong_answer           3Sum :: 2/3 in='-1 0 1 2 -1 -4' exp='-1 -1 2\n-1 0 1' got='-1 0 1\n-1 2 -1\n0 1 -1'
+typescript NO_SOLUTION_CODE       Add and Search Word :: 
+java       wrong_answer           Add and Search Word :: 0/3 in='addWord bad addWord dad addWord mad search pad search bad s exp='false true true true' got='Not Found'
+cpp        wrong_answer           Add and Search Word :: 0/3 in='addWord bad addWord dad addWord mad search pad search bad s exp='false true true true' got=''
+c          NO_SOLUTION_CODE       Add and Search Word :: 
+go         runtime_error          Add and Search Word :: 0/3 in='addWord bad addWord dad addWord mad search pad search bad s exp='false true true true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Add and Search Word :: 0/3 in='addWord bad addWord dad addWord mad search pad search bad s exp='false true true true' got=''
+typescript NO_SOLUTION_CODE       Best Time to Buy and Sell Stock :: 
+c          NO_SOLUTION_CODE       Best Time to Buy and Sell Stock :: 
+typescript NO_SOLUTION_CODE       Binary Search :: 
+c          NO_SOLUTION_CODE       Binary Search :: 
+typescript NO_SOLUTION_CODE       Binary Tree Level Order Traversal :: 
+java       runtime_error          Binary Tree Level Order Traversal :: 0/3 in='3 9 20 null null 15 7' exp='3\n9 20\n15 7' got='Runtime Error: /workspace/Main.java:37: error: incompatible types: String cannot be converted to TreeNode\n        List<List<Integer>> result = sol.binaryTreeLevelOrderTraversal(data);\n                                                                       ^\n/wo'
+cpp        runtime_error          Binary Tree Level Order Traversal :: 0/3 in='3 9 20 null null 15 7' exp='3\n9 20\n15 7' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:46:53: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   46 |     auto result = sol.binaryTreeLevelOrderTraversal(data);\n      |     "
+c          NO_SOLUTION_CODE       Binary Tree Level Order Traversal :: 
+go         runtime_error          Binary Tree Level Order Traversal :: 0/3 in='3 9 20 null null 15 7' exp='3\n9 20\n15 7' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Binary Tree Level Order Traversal :: 0/3 in='3 9 20 null null 15 7' exp='3\n9 20\n15 7' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Binary Tree Maximum Path Sum :: 
+java       runtime_error          Binary Tree Maximum Path Sum :: 0/3 in='1 2 3' exp='6' got='Runtime Error: /workspace/Main.java:36: error: incompatible types: String cannot be converted to TreeNode\n        int result = sol.binaryTreeMaximumPathSum(data);\n                                                  ^\nNote: Some messages have been simplified; rec'
+cpp        runtime_error          Binary Tree Maximum Path Sum :: 0/3 in='1 2 3' exp='6' got="Runtime Error: /workspace/code.cpp: In member function 'int Solution::binaryTreeMaximumPathSum(TreeNode*)':\n/workspace/code.cpp:17:22: error: 'INT_MIN' was not declared in this scope\n   17 |         int maxSum = INT_MIN;\n      |                      ^~~~~~~\n/w"
+c          NO_SOLUTION_CODE       Binary Tree Maximum Path Sum :: 
+go         runtime_error          Binary Tree Maximum Path Sum :: 0/3 in='1 2 3' exp='6' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Binary Tree Maximum Path Sum :: 0/3 in='1 2 3' exp='6' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Climbing Stairs :: 
+c          NO_SOLUTION_CODE       Climbing Stairs :: 
+typescript NO_SOLUTION_CODE       Clone Graph :: 
+java       runtime_error          Clone Graph :: 0/3 in='2 1 4 1 3 2 4 3 4 2' exp='2 1 4 1 3 2 4 3 4 2' got='Runtime Error: /workspace/Main.java:42: error: incompatible types: String cannot be converted to Node\n        Node result = sol.cloneGraph(data);\n                                     ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to'
+cpp        runtime_error          Clone Graph :: 0/3 in='2 1 4 1 3 2 4 3 4 2' exp='2 1 4 1 3 2 4 3 4 2' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:44:34: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'Node*'\n   44 |     auto result = sol.cloneGraph(data);\n      |                            "
+c          NO_SOLUTION_CODE       Clone Graph :: 
+go         runtime_error          Clone Graph :: 0/3 in='2 1 4 1 3 2 4 3 4 2' exp='2 1 4 1 3 2 4 3 4 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Clone Graph :: 0/3 in='2 1 4 1 3 2 4 3 4 2' exp='2 1 4 1 3 2 4 3 4 2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Coin Change :: 
+java       wrong_answer           Coin Change :: 2/3 in='2\n3' exp='-1' got='2147483647'
+cpp        runtime_error          Coin Change :: 0/3 in='1 2 5\n11' exp='3' got="Runtime Error: /workspace/code.cpp: In member function 'int Solution::coinChangeHelper(const std::vector<int>&, int, int)':\n/workspace/code.cpp:13:32: error: 'INT_MAX' was not declared in this scope\n   13 |         if (amount < 0) return INT_MAX;\n      |      "
+c          NO_SOLUTION_CODE       Coin Change :: 
+csharp     wrong_answer           Coin Change :: 2/3 in='2\n3' exp='-1' got='2147483647'
+typescript NO_SOLUTION_CODE       Combination Sum :: 
+java       runtime_error          Combination Sum :: 0/3 in='2 3 6 7\n7' exp='2 2 3\n7' got='Runtime Error: /workspace/Main.java:33: error: method combinationSum in class Solution cannot be applied to given types;\n        List<List<Integer>> result = sol.combinationSum(data);\n                                        ^\n  required: int[],int\n  found:    '
+cpp        runtime_error          Combination Sum :: 0/3 in='2 3 6 7\n7' exp='2 2 3\n7' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:40:37: error: no matching function for call to 'Solution::combinationSum(std::vector<int>&)'\n   40 |     auto result = sol.combinationSum(data);\n      |                   ~~~~~~~"
+c          NO_SOLUTION_CODE       Combination Sum :: 
+go         runtime_error          Combination Sum :: 0/3 in='2 3 6 7\n7' exp='2 2 3\n7' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Combination Sum :: 0/3 in='2 3 6 7\n7' exp='2 2 3\n7' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Container With Most Water :: 
+c          runtime_error          Container With Most Water :: 0/3 in='1 8 6 2 5 4 8 3 7' exp='49' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Contains Duplicate :: 
+cpp        wrong_answer           Contains Duplicate :: 0/3 in='1 2 3 1' exp='true' got='1'
+c          NO_SOLUTION_CODE       Contains Duplicate :: 
+typescript NO_SOLUTION_CODE       Continuous Subarray Sum :: 
+cpp        wrong_answer           Continuous Subarray Sum :: 0/3 in='23 2 4 6 7\n6' exp='true' got='1'
+c          runtime_error          Continuous Subarray Sum :: 0/3 in='23 2 4 6 7\n6' exp='true' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Count Primes :: 
+c          runtime_error          Count Primes :: 0/3 in='10' exp='4' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Count of Smaller Numbers After Self :: 
+c          NO_SOLUTION_CODE       Count of Smaller Numbers After Self :: 
+go         runtime_error          Count of Smaller Numbers After Self :: 0/3 in='5 2 6 1' exp='2 1 1 0' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+typescript NO_SOLUTION_CODE       Course Schedule :: 
+java       runtime_error          Course Schedule :: 0/3 in='2\n1 0' exp='true' got='Runtime Error: Exception in thread "main" java.lang.IndexOutOfBoundsException: Index 2 out of bounds for length 2\n\tat java.base/jdk.internal.util.Preconditions.outOfBounds(Preconditions.java:64)\n\tat java.base/jdk.internal.util.Preconditions.outOfBoundsCheckInd'
+cpp        wrong_answer           Course Schedule :: 0/3 in='2\n1 0' exp='true' got='0'
+c          NO_SOLUTION_CODE       Course Schedule :: 
+go         runtime_error          Course Schedule :: 0/3 in='2\n1 0' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Course Schedule :: 0/3 in='2\n1 0' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Decode Ways :: 
+c          NO_SOLUTION_CODE       Decode Ways :: 
+go         runtime_error          Decode Ways :: 0/3 in='12' exp='2' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+csharp     runtime_error          Decode Ways :: 0/3 in='12' exp='2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Edit Distance :: 
+java       runtime_error          Edit Distance :: 0/3 in='horse\nros' exp='3' got='Runtime Error: /workspace/Main.java:25: error: method editDistance in class Solution cannot be applied to given types;\n        int result = sol.editDistance(data);\n                        ^\n  required: String,String\n  found:    String\n  reason: actual and form'
+cpp        runtime_error          Edit Distance :: 0/3 in='horse\nros' exp='3' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:34:35: error: no matching function for call to 'Solution::editDistance(std::string&)'\n   34 |     auto result = sol.editDistance(data);\n      |                   ~~~~~~~~~~~~~~~~"
+c          NO_SOLUTION_CODE       Edit Distance :: 
+go         runtime_error          Edit Distance :: 0/3 in='horse\nros' exp='3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Edit Distance :: 0/3 in='horse\nros' exp='3' got='Runtime Error: Unhandled exception. System.IndexOutOfRangeException: Index was outside the bounds of the array.\n   at Solution.editDistance(String data) in /app/Program.cs:line 9\n   at Program.Main() in /app/Program.cs:line 38'
+typescript NO_SOLUTION_CODE       Evaluate Reverse Polish Notation :: 
+java       runtime_error          Evaluate Reverse Polish Notation :: 0/3 in='2 1 + 3 *' exp='9' got='Runtime Error: /workspace/Main.java:46: error: incompatible types: int[] cannot be converted to String[]\n        int result = sol.evaluateReversePolishNotation(data);\n                                                       ^\nNote: Some messages have been simpli'
+cpp        runtime_error          Evaluate Reverse Polish Notation :: 0/3 in='2 1 + 3 *' exp='9' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:47:53: error: cannot convert 'std::vector<int>' to 'std::vector<std::__cxx11::basic_string<char> >&'\n   47 |     auto result = sol.evaluateReversePolishNotation(data);\n      |   "
+c          NO_SOLUTION_CODE       Evaluate Reverse Polish Notation :: 
+go         runtime_error          Evaluate Reverse Polish Notation :: 0/3 in='2 1 + 3 *' exp='9' got='Runtime Error: # command-line-arguments\n./main.go:58:42: cannot use data (variable of type []int) as []string value in argument to evaluateReversePolishNotation'
+csharp     runtime_error          Evaluate Reverse Polish Notation :: 0/3 in='2 1 + 3 *' exp='9' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Find First and Last Position of Element in Sorted Array :: 
+java       runtime_error          Find First and Last Position of Element in Sorted Array :: 0/3 in='5 7 7 8 8 10\n8' exp='3 4' got='Runtime Error: /workspace/Main.java:14: error: cannot find symbol\n            if (data[i] == target) {\n                           ^\n  symbol:   variable target\n  location: class Solution\n1 error'
+cpp        runtime_error          Find First and Last Position of Element in Sorted Array :: 0/3 in='5 7 7 8 8 10\n8' exp='3 4' got="Runtime Error: /workspace/code.cpp: In member function 'std::vector<int> Solution::findFirstAndLastPositionOfElementInSortedArray(const std::vector<int>&)':\n/workspace/code.cpp:10:28: error: 'target' was not declared in this scope\n   10 |             if (data["
+c          NO_SOLUTION_CODE       Find First and Last Position of Element in Sorted Array :: 
+go         runtime_error          Find First and Last Position of Element in Sorted Array :: 0/3 in='5 7 7 8 8 10\n8' exp='3 4' got='Runtime Error: # command-line-arguments\n./main.go:14:19: undefined: target'
+csharp     runtime_error          Find First and Last Position of Element in Sorted Array :: 0/3 in='5 7 7 8 8 10\n8' exp='3 4' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Find Median from Data Stream :: 
+java       runtime_error          Find Median from Data Stream :: 0/2 in='addNum 1 addNum 2 findMedian addNum 3 findMedian' exp='1.5 2.0' got='Runtime Error: Exception in thread "main" java.lang.NumberFormatException: For input string: "addNum 1 addNum 2 findMedian addNum 3 findMedian"\n\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)\n\tat java.base/java.lang.'
+cpp        wrong_answer           Find Median from Data Stream :: 0/2 in='addNum 1 addNum 2 findMedian addNum 3 findMedian' exp='1.5 2.0' got=''
+c          NO_SOLUTION_CODE       Find Median from Data Stream :: 
+go         runtime_error          Find Median from Data Stream :: 0/2 in='addNum 1 addNum 2 findMedian addNum 3 findMedian' exp='1.5 2.0' got='Runtime Error: # command-line-arguments\n./main.go:5:2: "fmt" imported and not used\n./main.go:21:5: undefined: sort\n./main.go:39:2: undefined: __init__'
+csharp     runtime_error          Find Median from Data Stream :: 0/2 in='addNum 1 addNum 2 findMedian addNum 3 findMedian' exp='1.5 2.0' got="Runtime Error: Unhandled exception. System.FormatException: The input string 'addNum 1 addNum 2 findMedian addNum 3 findMedian' was not in a correct format.\n   at System.Number.ThrowFormatException[TChar](ReadOnlySpan`1 value)\n   at System.Int32.Parse(String s"
+typescript NO_SOLUTION_CODE       Find Minimum in Rotated Sorted Array :: 
+c          runtime_error          Find Minimum in Rotated Sorted Array :: 0/3 in='3 4 5 1 2' exp='1' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Find the Duplicate Number :: 
+java       wrong_answer           Find the Duplicate Number :: 2/3 in='0' exp='0' got='-1'
+cpp        wrong_answer           Find the Duplicate Number :: 2/3 in='0' exp='0' got='-1'
+c          NO_SOLUTION_CODE       Find the Duplicate Number :: 
+typescript NO_SOLUTION_CODE       First Bad Version :: 
+java       wrong_answer           First Bad Version :: 2/3 in='2\n1' exp='1' got='2'
+cpp        wrong_answer           First Bad Version :: 2/3 in='2\n1' exp='1' got='2'
+c          runtime_error          First Bad Version :: 0/3 in='5\n4' exp='4' got="Runtime Error: /workspace/code.c: In function 'firstBadVersion':\n/workspace/code.c:2:38: error: implicit declaration of function 'isBadVersion'; did you mean 'firstBadVersion'? [-Wimplicit-function-declaration]\n    2 |     for (int i = 1; i <= n; i++) if (isBa"
+go         wrong_answer           First Bad Version :: 1/3 in='2\n1' exp='1' got='0'
+csharp     wrong_answer           First Bad Version :: 1/3 in='5\n4' exp='4' got='5'
+typescript NO_SOLUTION_CODE       Generate Parentheses :: 
+java       wrong_answer           Generate Parentheses :: 0/3 in='3' exp='((()))\n(()())\n(())()\n()(())\n()()()' got='[((())), (()()), (())(), ()(()), ()()()]'
+cpp        memory_limit_exceeded  Generate Parentheses :: 0/3 in='3' exp='((()))\n(()())\n(())()\n()(())\n()()()' got="Memory Limit Exceeded: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:37:10: error: no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'std::vector<std::__cxx11::basic_string<char> >')\n   37 |  "
+c          NO_SOLUTION_CODE       Generate Parentheses :: 
+go         runtime_error          Generate Parentheses :: 0/3 in='3' exp='((()))\n(()())\n(())()\n()(())\n()()()' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Generate Parentheses :: 0/3 in='3' exp='((()))\n(()())\n(())()\n()(())\n()()()' got='System.Collections.Generic.List`1[System.String]'
+typescript NO_SOLUTION_CODE       Group Anagrams :: 
+java       runtime_error          Group Anagrams :: 0/3 in='eat tea tan ate nat bat' exp='eat,tea,ate\ntan,nat\nbat' got='Runtime Error: /workspace/Main.java:31: error: incompatible types: int[] cannot be converted to String[]\n        List<List<String>> result = sol.groupAnagrams(strs);\n                                                      ^\n/workspace/Main.java:32: error: incomp'
+cpp        runtime_error          Group Anagrams :: 0/3 in='eat tea tan ate nat bat' exp='eat,tea,ate\ntan,nat\nbat' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:35:37: error: cannot convert 'std::vector<int>' to 'std::vector<std::__cxx11::basic_string<char> >&'\n   35 |     auto result = sol.groupAnagrams(strs);\n      |                   "
+c          runtime_error          Group Anagrams :: 0/3 in='eat tea tan ate nat bat' exp='eat,tea,ate\ntan,nat\nbat' got="Runtime Error: /workspace/code.c: In function 'groupAnagrams':\n/workspace/code.c:5:27: error: implicit declaration of function 'malloc' [-Wimplicit-function-declaration]\n    5 |     char** keys = (char**)malloc(n*sizeof(char*));\n      |                        "
+go         runtime_error          Group Anagrams :: 0/3 in='eat tea tan ate nat bat' exp='eat,tea,ate\ntan,nat\nbat' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Group Anagrams :: 0/3 in='eat tea tan ate nat bat' exp='eat,tea,ate\ntan,nat\nbat' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Happy Number :: 
+cpp        wrong_answer           Happy Number :: 0/3 in='19' exp='true' got='1'
+c          runtime_error          Happy Number :: 0/3 in='19' exp='true' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+go         runtime_error          Happy Number :: 0/3 in='19' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       House Robber :: 
+c          NO_SOLUTION_CODE       House Robber :: 
+go         runtime_error          House Robber :: 0/3 in='1 2 3 1' exp='4' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Implement Queue using Stacks :: 
+java       runtime_error          Implement Queue using Stacks :: 0/3 in='push 1 push 2 peek pop' exp='1 1' got='Runtime Error: Exception in thread "main" java.lang.NumberFormatException: For input string: "push 1 push 2 peek pop"\n\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)\n\tat java.base/java.lang.Integer.parseInt(Integer.j'
+cpp        runtime_error          Implement Queue using Stacks :: 0/3 in='push 1 push 2 peek pop' exp='1 1' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:48:9: error: 'class Solution' has no member named 'implementQueueUsingStacks'\n   48 |     sol.implementQueueUsingStacks(data);\n      |         ^~~~~~~~~~~~~~~~~~~~~~~~~"
+c          NO_SOLUTION_CODE       Implement Queue using Stacks :: 
+go         runtime_error          Implement Queue using Stacks :: 0/3 in='push 1 push 2 peek pop' exp='1 1' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Implement Queue using Stacks :: 0/3 in='push 1 push 2 peek pop' exp='1 1' got="Runtime Error: Unhandled exception. System.FormatException: The input string 'push 1 push 2 peek pop' was not in a correct format.\n   at System.Number.ThrowFormatException[TChar](ReadOnlySpan`1 value)\n   at System.Int32.Parse(String s)\n   at Program.Main() in "
+typescript NO_SOLUTION_CODE       Implement Stack using Queues :: 
+java       runtime_error          Implement Stack using Queues :: 0/3 in='push 1 push 2 top pop' exp='2 2' got='Runtime Error: Exception in thread "main" java.lang.NumberFormatException: For input string: "push 1 push 2 top pop"\n\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)\n\tat java.base/java.lang.Integer.parseInt(Integer.ja'
+cpp        wrong_answer           Implement Stack using Queues :: 0/3 in='push 1 push 2 top pop' exp='2 2' got=''
+c          NO_SOLUTION_CODE       Implement Stack using Queues :: 
+go         runtime_error          Implement Stack using Queues :: 0/3 in='push 1 push 2 top pop' exp='2 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Implement Stack using Queues :: 0/3 in='push 1 push 2 top pop' exp='2 2' got="Runtime Error: Unhandled exception. System.FormatException: The input string 'push 1 push 2 top pop' was not in a correct format.\n   at System.Number.ThrowFormatException[TChar](ReadOnlySpan`1 value)\n   at System.Int32.Parse(String s)\n   at Program.Main() in /"
+typescript NO_SOLUTION_CODE       Implement Trie :: 
+java       wrong_answer           Implement Trie :: 0/3 in='insert apple search apple search app startsWith app insert  exp='true false true true' got=''
+cpp        wrong_answer           Implement Trie :: 0/3 in='insert apple search apple search app startsWith app insert  exp='true false true true' got=''
+c          NO_SOLUTION_CODE       Implement Trie :: 
+go         runtime_error          Implement Trie :: 0/3 in='insert apple search apple search app startsWith app insert  exp='true false true true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Implement Trie :: 0/3 in='insert apple search apple search app startsWith app insert  exp='true false true true' got=''
+typescript NO_SOLUTION_CODE       Insert Interval :: 
+java       runtime_error          Insert Interval :: 0/3 in='1 3 6 9\n2 5' exp='1 5 6 9' got='Runtime Error: /workspace/Main.java:42: error: incompatible types: int[] cannot be converted to int[][]\n        int[][] result = sol.insert(intervals, newInterval);\n                                    ^\nNote: Some messages have been simplified; recompile with '
+cpp        runtime_error          Insert Interval :: 0/3 in='1 3 6 9\n2 5' exp='1 5 6 9' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:34:12: error: redeclaration of 'std::string line'\n   34 |     string line; getline(cin, line);\n      |            ^~~~\n/workspace/code.cpp:31:12: note: 'std::string line' previou"
+c          NO_SOLUTION_CODE       Insert Interval :: 
+go         runtime_error          Insert Interval :: 0/3 in='1 3 6 9\n2 5' exp='1 5 6 9' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Insert Interval :: 0/3 in='1 3 6 9\n2 5' exp='1 5 6 9' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Invert Binary Tree :: 
+java       runtime_error          Invert Binary Tree :: 0/3 in='4 2 7 1 3 6 9' exp='4 7 2 9 6 3 1' got='Runtime Error: /workspace/Main.java:30: error: incompatible types: String cannot be converted to TreeNode\n        TreeNode result = sol.invertBinaryTree(data);\n                                               ^\nNote: Some messages have been simplified; recompile'
+cpp        runtime_error          Invert Binary Tree :: 0/3 in='4 2 7 1 3 6 9' exp='4 7 2 9 6 3 1' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:35:40: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   35 |     auto result = sol.invertBinaryTree(data);\n      |                  "
+c          NO_SOLUTION_CODE       Invert Binary Tree :: 
+go         runtime_error          Invert Binary Tree :: 0/3 in='4 2 7 1 3 6 9' exp='4 7 2 9 6 3 1' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Invert Binary Tree :: 0/3 in='4 2 7 1 3 6 9' exp='4 7 2 9 6 3 1' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Isomorphic Strings :: 
+cpp        wrong_answer           Isomorphic Strings :: 0/3 in='egg\nadd' exp='true' got='1'
+c          runtime_error          Isomorphic Strings :: 0/3 in='egg\nadd' exp='true' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+go         runtime_error          Isomorphic Strings :: 0/3 in='egg\nadd' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+typescript NO_SOLUTION_CODE       Jump Game :: 
+cpp        wrong_answer           Jump Game :: 0/3 in='2 3 1 1 4' exp='true' got='1'
+c          NO_SOLUTION_CODE       Jump Game :: 
+go         runtime_error          Jump Game :: 0/3 in='2 3 1 1 4' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+typescript NO_SOLUTION_CODE       Jump Game II :: 
+cpp        runtime_error          Jump Game II :: 0/3 in='2 3 1 1 4' exp='2' got="Runtime Error: /workspace/code.cpp: In member function 'int Solution::jumpHelper(const std::vector<int>&, int)':\n/workspace/code.cpp:15:24: error: 'INT_MAX' was not declared in this scope\n   15 |         int minJumps = INT_MAX;\n      |                        ^"
+c          NO_SOLUTION_CODE       Jump Game II :: 
+go         runtime_error          Jump Game II :: 0/3 in='2 3 1 1 4' exp='2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       K Closest Points to Origin :: 
+java       runtime_error          K Closest Points to Origin :: 0/3 in='1 3 -2 2\n1' exp='-2 2' got='Runtime Error: Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1\n\tat Solution.kClosestPointsToOrigin(Main.java:9)\n\tat Main.main(Main.java:29)'
+cpp        runtime_error          K Closest Points to Origin :: 0/3 in='1 3 -2 2\n1' exp='-2 2' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:30:45: error: no matching function for call to 'Solution::kClosestPointsToOrigin(std::vector<int>&)'\n   30 |     auto result = sol.kClosestPointsToOrigin(data);\n      |          "
+c          NO_SOLUTION_CODE       K Closest Points to Origin :: 
+go         runtime_error          K Closest Points to Origin :: 0/3 in='1 3 -2 2\n1' exp='-2 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          K Closest Points to Origin :: 0/3 in='1 3 -2 2\n1' exp='-2 2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Kth Largest Element in an Array :: 
+java       runtime_error          Kth Largest Element in an Array :: 0/3 in='3 2 1 5 6 4\n2' exp='5' got='Runtime Error: /workspace/Main.java:6: error: cannot find symbol\n        return data[data.length - k];\n                                  ^\n  symbol:   variable k\n  location: class Solution\n1 error'
+cpp        wrong_answer           Kth Largest Element in an Array :: 2/3 in='3 2 1 5 6 4\n2' exp='5' got='6'
+c          NO_SOLUTION_CODE       Kth Largest Element in an Array :: 
+go         runtime_error          Kth Largest Element in an Array :: 0/3 in='3 2 1 5 6 4\n2' exp='5' got='Runtime Error: # command-line-arguments\n./main.go:12:5: undefined: sort'
+csharp     runtime_error          Kth Largest Element in an Array :: 0/3 in='3 2 1 5 6 4\n2' exp='5' got='4'
+typescript NO_SOLUTION_CODE       LRU Cache :: 
+java       runtime_error          LRU Cache :: 0/3 in='2\nput 1 1 put 2 2 get 1 put 3 3 get 2 get 3' exp='1 -1 3' got='Runtime Error: /workspace/Main.java:40: error: cannot find symbol\n        return get(data);\n               ^\n  symbol:   method get(int)\n  location: class Solution\n1 error'
+cpp        runtime_error          LRU Cache :: 0/3 in='2\nput 1 1 put 2 2 get 1 put 3 3 get 2 get 3' exp='1 -1 3' got="Runtime Error: /workspace/code.cpp: In member function 'int LRUCache::get(int)':\n/workspace/code.cpp:14:20: error: 'find' was not declared in this scope\n   14 |         keys.erase(find(keys.begin(), keys.end(), key));\n      |                    ^~~~\n/workspace"
+c          NO_SOLUTION_CODE       LRU Cache :: 
+go         runtime_error          LRU Cache :: 0/3 in='2\nput 1 1 put 2 2 get 1 put 3 3 get 2 get 3' exp='1 -1 3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          LRU Cache :: 0/3 in='2\nput 1 1 put 2 2 get 1 put 3 3 get 2 get 3' exp='1 -1 3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Largest Rectangle in Histogram :: 
+c          NO_SOLUTION_CODE       Largest Rectangle in Histogram :: 
+typescript NO_SOLUTION_CODE       Letter Combinations of a Phone Number :: 
+cpp        memory_limit_exceeded  Letter Combinations of a Phone Number :: 0/3 in='23' exp='ad\nae\naf\nbd\nbe\nbf\ncd\nce\ncf' got="Memory Limit Exceeded: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:43:10: error: no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'std::vector<std::__cxx11::basic_string<char> >')\n   43 |  "
+c          NO_SOLUTION_CODE       Letter Combinations of a Phone Number :: 
+go         runtime_error          Letter Combinations of a Phone Number :: 0/3 in='23' exp='ad\nae\naf\nbd\nbe\nbf\ncd\nce\ncf' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Letter Combinations of a Phone Number :: 0/3 in='23' exp='ad\nae\naf\nbd\nbe\nbf\ncd\nce\ncf' got='System.Collections.Generic.List`1[System.String]'
+typescript NO_SOLUTION_CODE       Linked List Cycle :: 
+java       runtime_error          Linked List Cycle :: 0/3 in='3 2 0 -4\n1' exp='true' got='Runtime Error: /workspace/Main.java:36: error: incompatible types: int[] cannot be converted to ListNode\n        boolean result = sol.linkedListCycle(data);\n                                             ^\nNote: Some messages have been simplified; recompile with'
+cpp        runtime_error          Linked List Cycle :: 0/3 in='3 2 0 -4\n1' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:40:39: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'ListNode*'\n   40 |     auto result = sol.linkedListCycle(data);\n      |                   "
+c          NO_SOLUTION_CODE       Linked List Cycle :: 
+go         runtime_error          Linked List Cycle :: 0/3 in='3 2 0 -4\n1' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Linked List Cycle :: 0/3 in='3 2 0 -4\n1' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Longest Common Subsequence :: 
+java       runtime_error          Longest Common Subsequence :: 0/3 in='abcde\nace' exp='3' got='Runtime Error: Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1\n\tat Solution.longestCommonSubsequence(Main.java:7)\n\tat Main.main(Main.java:28)'
+cpp        runtime_error          Longest Common Subsequence :: 0/3 in='abcde\nace' exp='3' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:33:47: error: no matching function for call to 'Solution::longestCommonSubsequence(std::string&)'\n   33 |     auto result = sol.longestCommonSubsequence(data);\n      |           "
+c          NO_SOLUTION_CODE       Longest Common Subsequence :: 
+go         runtime_error          Longest Common Subsequence :: 0/3 in='abcde\nace' exp='3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Longest Common Subsequence :: 0/3 in='abcde\nace' exp='3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Longest Consecutive Sequence :: 
+java       wrong_answer           Longest Consecutive Sequence :: 2/3 in='100 4 200 1 3 2' exp='4' got='2'
+cpp        wrong_answer           Longest Consecutive Sequence :: 2/3 in='100 4 200 1 3 2' exp='4' got='2'
+c          NO_SOLUTION_CODE       Longest Consecutive Sequence :: 
+go         wrong_answer           Longest Consecutive Sequence :: 2/3 in='100 4 200 1 3 2' exp='4' got='2'
+csharp     wrong_answer           Longest Consecutive Sequence :: 2/3 in='100 4 200 1 3 2' exp='4' got='2'
+typescript NO_SOLUTION_CODE       Longest Increasing Subsequence :: 
+c          NO_SOLUTION_CODE       Longest Increasing Subsequence :: 
+go         runtime_error          Longest Increasing Subsequence :: 0/3 in='10 9 2 5 3 7 101 18' exp='4' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Longest Palindromic Substring :: 
+c          runtime_error          Longest Palindromic Substring :: 0/3 in='babad' exp='bab' got="Runtime Error: /workspace/code.c: In function 'longestPalindrome':\n/workspace/code.c:5:13: error: implicit declaration of function 'strlen' [-Wimplicit-function-declaration]\n    5 |     int n = strlen(s), maxLen = 0, start = 0;\n      |             ^~~~~~\n/work"
+go         runtime_error          Longest Palindromic Substring :: 0/3 in='babad' exp='bab' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+csharp     runtime_error          Longest Palindromic Substring :: 0/3 in='babad' exp='bab' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Longest Repeating Character Replacement :: 
+java       runtime_error          Longest Repeating Character Replacement :: 0/3 in='AABABBA\n1' exp='4' got='5'
+cpp        runtime_error          Longest Repeating Character Replacement :: 0/3 in='AABABBA\n1' exp='4' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:36:59: error: no matching function for call to 'Solution::longestRepeatingCharacterReplacement(std::string&)'\n   36 |     auto result = sol.longestRepeatingCharacterReplacement(d"
+c          NO_SOLUTION_CODE       Longest Repeating Character Replacement :: 
+go         runtime_error          Longest Repeating Character Replacement :: 0/3 in='AABABBA\n1' exp='4' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used\n./main.go:45:49: not enough arguments in call to longestRepeatingCharacterReplacement\n\thave (string)\n\twant (string, int)'
+csharp     runtime_error          Longest Repeating Character Replacement :: 0/3 in='AABABBA\n1' exp='4' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Longest Substring Without Repeating Characters :: 
+c          runtime_error          Longest Substring Without Repeating Characters :: 0/3 in='abcabcbb' exp='3' got="Runtime Error: /workspace/code.c: In function 'lengthOfLongestSubstring':\n/workspace/code.c:2:23: error: implicit declaration of function 'strlen' [-Wimplicit-function-declaration]\n    2 |     int best = 0, n = strlen(s);\n      |                       ^~~~~~\n/"
+go         runtime_error          Longest Substring Without Repeating Characters :: 0/3 in='abcabcbb' exp='3' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+csharp     runtime_error          Longest Substring Without Repeating Characters :: 0/3 in='abcabcbb' exp='3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Lowest Common Ancestor of a BST :: 
+java       runtime_error          Lowest Common Ancestor of a BST :: 0/3 in='6 2 8 0 4 7 9 null null 3 5\n2\n8' exp='6' got='Runtime Error: /workspace/Main.java:51: error: incompatible types: String cannot be converted to TreeNode\n        TreeNode result = sol.lowestCommonAncestorOfABst(data);\n                                                         ^\nNote: Some messages have been s'
+cpp        runtime_error          Lowest Common Ancestor of a BST :: 0/3 in='6 2 8 0 4 7 9 null null 3 5\n2\n8' exp='6' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:53:49: error: no matching function for call to 'Solution::lowestCommonAncestorOfABst(std::string&)'\n   53 |     auto result = sol.lowestCommonAncestorOfABst(data);\n      |       "
+c          NO_SOLUTION_CODE       Lowest Common Ancestor of a BST :: 
+go         runtime_error          Lowest Common Ancestor of a BST :: 0/3 in='6 2 8 0 4 7 9 null null 3 5\n2\n8' exp='6' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Lowest Common Ancestor of a BST :: 0/3 in='6 2 8 0 4 7 9 null null 3 5\n2\n8' exp='6' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Maximum Depth of Binary Tree :: 
+java       runtime_error          Maximum Depth of Binary Tree :: 0/3 in='3 9 20 null null 15 7' exp='3' got='Runtime Error: /workspace/Main.java:30: error: incompatible types: String cannot be converted to TreeNode\n        int result = sol.maximumDepthOfBinaryTree(data);\n                                                  ^\nNote: Some messages have been simplified; rec'
+cpp        runtime_error          Maximum Depth of Binary Tree :: 0/3 in='3 9 20 null null 15 7' exp='3' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:34:48: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   34 |     auto result = sol.maximumDepthOfBinaryTree(data);\n      |          "
+c          NO_SOLUTION_CODE       Maximum Depth of Binary Tree :: 
+go         runtime_error          Maximum Depth of Binary Tree :: 0/3 in='3 9 20 null null 15 7' exp='3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Maximum Depth of Binary Tree :: 0/3 in='3 9 20 null null 15 7' exp='3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Maximum Product Subarray :: 
+c          runtime_error          Maximum Product Subarray :: 0/3 in='2 3 -2 4' exp='6' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Maximum Product of Word Lengths :: 
+java       runtime_error          Maximum Product of Word Lengths :: 0/3 in='abcw baz foo bar xtfn abcdef' exp='16' got='Runtime Error: /workspace/Main.java:39: error: incompatible types: int[] cannot be converted to String[]\n        int result = sol.maximumProductOfWordLengths(data);\n                                                     ^\nNote: Some messages have been simplified'
+cpp        runtime_error          Maximum Product of Word Lengths :: 0/3 in='abcw baz foo bar xtfn abcdef' exp='16' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:47:51: error: cannot convert 'std::vector<int>' to 'std::vector<std::__cxx11::basic_string<char> >&'\n   47 |     auto result = sol.maximumProductOfWordLengths(data);\n      |     "
+c          NO_SOLUTION_CODE       Maximum Product of Word Lengths :: 
+go         runtime_error          Maximum Product of Word Lengths :: 0/3 in='abcw baz foo bar xtfn abcdef' exp='16' got='Runtime Error: # command-line-arguments\n./main.go:53:40: cannot use data (variable of type []int) as []string value in argument to maximumProductOfWordLengths'
+csharp     runtime_error          Maximum Product of Word Lengths :: 0/3 in='abcw baz foo bar xtfn abcdef' exp='16' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Maximum Subarray :: 
+c          NO_SOLUTION_CODE       Maximum Subarray :: 
+typescript NO_SOLUTION_CODE       Maximum XOR of Two Numbers in an Array :: 
+c          NO_SOLUTION_CODE       Maximum XOR of Two Numbers in an Array :: 
+typescript NO_SOLUTION_CODE       Merge Intervals :: 
+java       runtime_error          Merge Intervals :: 0/3 in='1 3 2 6 8 10 15 18' exp='1 6 8 10 15 18' got='Runtime Error: /workspace/Main.java:37: error: incompatible types: int[] cannot be converted to int[][]\n        int[][] result = sol.merge(intervals);\n                                   ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose'
+cpp        runtime_error          Merge Intervals :: 0/3 in='1 3 2 6 8 10 15 18' exp='1 6 8 10 15 18' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:37:29: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<int> >&'\n   37 |     auto result = sol.merge(intervals);\n      |                             ^~~~~~~~~"
+c          runtime_error          Merge Intervals :: 0/3 in='1 3 2 6 8 10 15 18' exp='1 6 8 10 15 18' got="Runtime Error: /workspace/code.c: In function 'merge':\n/workspace/code.c:5:5: error: implicit declaration of function 'qsort' [-Wimplicit-function-declaration]\n    5 |     qsort(intervals, n, sizeof(int*), cmp);\n      |     ^~~~~"
+go         runtime_error          Merge Intervals :: 0/3 in='1 3 2 6 8 10 15 18' exp='1 6 8 10 15 18' got='Runtime Error: # command-line-arguments\n./main.go:44:18: cannot use intervals (variable of type []int) as [][]int value in argument to merge'
+csharp     runtime_error          Merge Intervals :: 0/3 in='1 3 2 6 8 10 15 18' exp='1 6 8 10 15 18' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Merge Two Sorted Lists :: 
+cpp        runtime_error          Merge Two Sorted Lists :: 0/3 in='1 2 4\n1 3 4' exp='1 1 2 3 4 4' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:28:12: error: redeclaration of 'std::string line'\n   28 |     string line; getline(cin, line);\n      |            ^~~~\n/workspace/code.cpp:25:12: note: 'std::string line' previou"
+c          runtime_error          Merge Two Sorted Lists :: 0/3 in='1 2 4\n1 3 4' exp='1 1 2 3 4 4' got="Runtime Error: /workspace/code.c: In function 'mergeTwoLists':\n/workspace/code.c:7:22: error: invalid use of undefined type 'struct ListNode'\n    7 |         arr[n++] = l1->val; l1 = l1->next;\n      |                      ^~\n/workspace/code.c:7:36: error: inva"
+go         runtime_error          Merge Two Sorted Lists :: 0/3 in='1 2 4\n1 3 4' exp='1 1 2 3 4 4' got='Runtime Error: # command-line-arguments\n./main.go:13:5: undefined: sort\n./main.go:26:5: no new variables on left side of :='
+csharp     runtime_error          Merge Two Sorted Lists :: 0/3 in='1 2 4\n1 3 4' exp='1 1 2 3 4 4' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Merge k Sorted Lists :: 
+java       runtime_error          Merge k Sorted Lists :: 0/3 in='3\n1 4 5\n1 3 4\n2 6' exp='1 1 2 3 4 4 5 6' got='Runtime Error: /workspace/Main.java:41: error: incompatible types: int[] cannot be converted to ListNode[]\n        ListNode result = sol.mergeKSortedLists(data);\n                                                ^\nNote: Some messages have been simplified; recomp'
+cpp        runtime_error          Merge k Sorted Lists :: 0/3 in='3\n1 4 5\n1 3 4\n2 6' exp='1 1 2 3 4 4 5 6' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:45:41: error: cannot convert 'std::vector<int>' to 'std::vector<ListNode*>&'\n   45 |     auto result = sol.mergeKSortedLists(data);\n      |                                       "
+c          NO_SOLUTION_CODE       Merge k Sorted Lists :: 
+go         runtime_error          Merge k Sorted Lists :: 0/3 in='3\n1 4 5\n1 3 4\n2 6' exp='1 1 2 3 4 4 5 6' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Merge k Sorted Lists :: 0/3 in='3\n1 4 5\n1 3 4\n2 6' exp='1 1 2 3 4 4 5 6' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Min Stack :: 
+java       runtime_error          Min Stack :: 0/3 in='push -2 push 0 push -3 getMin pop top getMin' exp='-3 0 -2' got='Runtime Error: Exception in thread "main" java.lang.NumberFormatException: For input string: "push -2 push 0 push -3 getMin pop top getMin"\n\tat java.base/java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)\n\tat java.base/java.lang.Inte'
+cpp        runtime_error          Min Stack :: 0/3 in='push -2 push 0 push -3 getMin pop top getMin' exp='-3 0 -2' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:43:9: error: 'std::vector<int> Solution::minStack' is private within this context\n   43 |     sol.minStack(data);\n      |         ^~~~~~~~\n/workspace/code.cpp:7:17: note: declare"
+c          NO_SOLUTION_CODE       Min Stack :: 
+go         runtime_error          Min Stack :: 0/3 in='push -2 push 0 push -3 getMin pop top getMin' exp='-3 0 -2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Min Stack :: 0/3 in='push -2 push 0 push -3 getMin pop top getMin' exp='-3 0 -2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Minimum Path Sum :: 
+java       wrong_answer           Minimum Path Sum :: 0/3 in='3\n3\n1 3 1\n1 5 1\n4 2 1' exp='7' got='2147483647'
+cpp        runtime_error          Minimum Path Sum :: 0/3 in='3\n3\n1 3 1\n1 5 1\n4 2 1' exp='7' got="Runtime Error: /workspace/code.cpp: In member function 'int Solution::minPathSumHelper(std::vector<std::vector<int> >&, int, int)':\n/workspace/code.cpp:12:20: error: 'INT_MAX' was not declared in this scope\n   12 |             return INT_MAX;\n      |          "
+c          NO_SOLUTION_CODE       Minimum Path Sum :: 
+go         runtime_error          Minimum Path Sum :: 0/3 in='3\n3\n1 3 1\n1 5 1\n4 2 1' exp='7' got='Runtime Error: # command-line-arguments\n./main.go:45:23: cannot use grid (variable of type []int) as [][]int value in argument to minPathSum'
+csharp     runtime_error          Minimum Path Sum :: 0/3 in='3\n3\n1 3 1\n1 5 1\n4 2 1' exp='7' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Minimum Window Substring :: 
+java       runtime_error          Minimum Window Substring :: 0/3 in='ADOBECODEBANC\nABC' exp='BANC' got='Runtime Error: Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1\n\tat Solution.minimumWindowSubstring(Main.java:6)\n\tat Main.main(Main.java:44)'
+cpp        runtime_error          Minimum Window Substring :: 0/3 in='ADOBECODEBANC\nABC' exp='BANC' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:53:45: error: no matching function for call to 'Solution::minimumWindowSubstring(std::string&)'\n   53 |     auto result = sol.minimumWindowSubstring(data);\n      |               "
+c          NO_SOLUTION_CODE       Minimum Window Substring :: 
+go         runtime_error          Minimum Window Substring :: 0/3 in='ADOBECODEBANC\nABC' exp='BANC' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used\n./main.go:11:34: undefined: String'
+csharp     runtime_error          Minimum Window Substring :: 0/3 in='ADOBECODEBANC\nABC' exp='BANC' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Missing Number :: 
+c          NO_SOLUTION_CODE       Missing Number :: 
+go         runtime_error          Missing Number :: 0/3 in='3 0 1' exp='2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+typescript NO_SOLUTION_CODE       Move Zeroes :: 
+cpp        wrong_answer           Move Zeroes :: 0/3 in='0 1 0 3 12' exp='1 3 12 0 0' got=''
+c          runtime_error          Move Zeroes :: 0/3 in='0 1 0 3 12' exp='1 3 12 0 0' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+go         runtime_error          Move Zeroes :: 0/3 in='0 1 0 3 12' exp='1 3 12 0 0' got='Runtime Error: # command-line-arguments\n./main.go:5:2: "fmt" imported and not used'
+csharp     wrong_answer           Move Zeroes :: 0/3 in='0 1 0 3 12' exp='1 3 12 0 0' got=''
+typescript NO_SOLUTION_CODE       N-Queens :: 
+java       runtime_error          N-Queens :: 0/3 in='4' exp='. Q . .\n. . . Q\nQ . . .\n. . Q .\n\n. . Q .\nQ  got='Runtime Error: /workspace/Main.java:58: error: incompatible types: List<String> cannot be converted to int[]\n        if (result != null) { for (int[] row : result) { if (row != null && row.length > 0) { for (int i = 0; i < row.length; i++) { if (i > 0) System.'
+c          NO_SOLUTION_CODE       N-Queens :: 
+go         runtime_error          N-Queens :: 0/3 in='4' exp='. Q . .\n. . . Q\nQ . . .\n. . Q .\n\n. . Q .\nQ  got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          N-Queens :: 0/3 in='4' exp='. Q . .\n. . . Q\nQ . . .\n. . Q .\n\n. . Q .\nQ  got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       N-Queens II :: 
+c          NO_SOLUTION_CODE       N-Queens II :: 
+typescript NO_SOLUTION_CODE       Next Permutation :: 
+java       runtime_error          Next Permutation :: 0/3 in='1 2 3' exp='1 3 2' got='Runtime Error: Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: arraycopy: last destination index 12 out of bounds for int[6]\n\tat java.base/java.lang.System.arraycopy(Native Method)\n\tat Solution.generatePermutations(Main.java:38)\n\tat Soluti'
+cpp        runtime_error          Next Permutation :: 0/3 in='1 2 3' exp='1 3 2' got='Runtime Error: /workspace/code.cpp: In member function \'void Solution::nextPermutation(const std::vector<int>&)\':\n/workspace/code.cpp:11:13: error: \'cout\' was not declared in this scope\n   11 |             cout << num << " ";\n      |             ^~~~\n/workspac'
+c          NO_SOLUTION_CODE       Next Permutation :: 
+go         runtime_error          Next Permutation :: 0/3 in='1 2 3' exp='1 3 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Next Permutation :: 0/3 in='1 2 3' exp='1 3 2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Number of 1 Bits :: 
+cpp        runtime_error          Number of 1 Bits :: 0/3 in='11' exp='3' got="Runtime Error: /workspace/code.cpp: In member function 'int Solution::hammingWeight(int)':\n/workspace/code.cpp:7:25: error: 'bitset' was not declared in this scope\n    7 |         string binary = bitset<32>(n).to_string();\n      |                         ^~~~~"
+c          runtime_error          Number of 1 Bits :: 0/3 in='11' exp='3' got="Runtime Error: /workspace/code.c:1:19: error: unknown type name 'uint32_t'\n    1 | int hammingWeight(uint32_t n) {\n      |                   ^~~~~~~~\n/workspace/code.c:1:1: note: 'uint32_t' is defined in header '<stdint.h>'; this is probably fixable by adding "
+typescript NO_SOLUTION_CODE       Number of Islands :: 
+java       runtime_error          Number of Islands :: 0/3 in='4 5\n1 1 1 1 0\n1 1 0 1 0\n1 1 0 0 0\n0 0 0 0 0' exp='1' got='Runtime Error: /workspace/Main.java:46: error: incompatible types: int[][] cannot be converted to char[][]\n        int result = sol.numberOfIslands(data);\n                                         ^\nNote: Some messages have been simplified; recompile with -Xdia'
+cpp        runtime_error          Number of Islands :: 0/3 in='4 5\n1 1 1 1 0\n1 1 0 1 0\n1 1 0 0 0\n0 0 0 0 0' exp='1' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:46:39: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<char> >&'\n   46 |     auto result = sol.numberOfIslands(data);\n      |                                "
+c          NO_SOLUTION_CODE       Number of Islands :: 
+go         runtime_error          Number of Islands :: 0/3 in='4 5\n1 1 1 1 0\n1 1 0 1 0\n1 1 0 0 0\n0 0 0 0 0' exp='1' got='Runtime Error: # command-line-arguments\n./main.go:57:28: cannot use data (variable of type []int) as [][]byte value in argument to numberOfIslands'
+csharp     runtime_error          Number of Islands :: 0/3 in='4 5\n1 1 1 1 0\n1 1 0 1 0\n1 1 0 0 0\n0 0 0 0 0' exp='1' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Pacific Atlantic Water Flow :: 
+java       runtime_error          Pacific Atlantic Water Flow :: 0/3 in='1 2 2 3 5\n3 2 3 4 4\n2 4 5 3 1\n6 7 1 4 5\n5 1 1 2 4' exp='0 4 1 3 1 4 2 2 3 0 3 1 4 0' got='Runtime Error: /workspace/Main.java:78: error: incompatible types: List<Integer> cannot be converted to int[]\n        if (result != null) { for (int[] row : result) { if (row != null && row.length > 0) { for (int i = 0; i < row.length; i++) { if (i > 0) System'
+cpp        runtime_error          Pacific Atlantic Water Flow :: 0/3 in='1 2 2 3 5\n3 2 3 4 4\n2 4 5 3 1\n6 7 1 4 5\n5 1 1 2 4' exp='0 4 1 3 1 4 2 2 3 0 3 1 4 0' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:76:48: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<int> >&'\n   76 |     auto result = sol.pacificAtlanticWaterFlow(data);\n      |                        "
+c          NO_SOLUTION_CODE       Pacific Atlantic Water Flow :: 
+go         runtime_error          Pacific Atlantic Water Flow :: 0/3 in='1 2 2 3 5\n3 2 3 4 4\n2 4 5 3 1\n6 7 1 4 5\n5 1 1 2 4' exp='0 4 1 3 1 4 2 2 3 0 3 1 4 0' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Pacific Atlantic Water Flow :: 0/3 in='1 2 2 3 5\n3 2 3 4 4\n2 4 5 3 1\n6 7 1 4 5\n5 1 1 2 4' exp='0 4 1 3 1 4 2 2 3 0 3 1 4 0' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Palindromic Substrings :: 
+c          NO_SOLUTION_CODE       Palindromic Substrings :: 
+go         runtime_error          Palindromic Substrings :: 0/3 in='abc' exp='3' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+csharp     runtime_error          Palindromic Substrings :: 0/3 in='abc' exp='3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Partition Equal Subset Sum :: 
+cpp        wrong_answer           Partition Equal Subset Sum :: 0/3 in='1 5 11 5' exp='true' got='1'
+c          NO_SOLUTION_CODE       Partition Equal Subset Sum :: 
+go         runtime_error          Partition Equal Subset Sum :: 0/3 in='1 5 11 5' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+typescript NO_SOLUTION_CODE       Partition to K Equal Sum Subsets :: 
+java       wrong_answer           Partition to K Equal Sum Subsets :: 2/3 in='1\n1' exp='True' got='false'
+cpp        runtime_error          Partition to K Equal Sum Subsets :: 0/3 in='4 3 2 3 5 2 1\n4' exp='true' got="Runtime Error: /workspace/code.cpp: In member function 'bool Solution::partitionToKEqualSumSubsets(const std::vector<int>&)':\n/workspace/code.cpp:12:24: error: 'k' was not declared in this scope\n   12 |         if (totalSum % k != 0 || k > n) return false;\n   "
+c          NO_SOLUTION_CODE       Partition to K Equal Sum Subsets :: 
+go         runtime_error          Partition to K Equal Sum Subsets :: 0/3 in='4 3 2 3 5 2 1\n4' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Partition to K Equal Sum Subsets :: 0/3 in='4 3 2 3 5 2 1\n4' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Pascal's Triangle :: 
+java       runtime_error          Pascal's Triangle :: 0/3 in='5' exp='1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1' got='Runtime Error: /workspace/Main.java:31: error: incompatible types: List<Integer> cannot be converted to int[]\n        if (result != null) { for (int[] row : result) { if (row != null && row.length > 0) { for (int i = 0; i < row.length; i++) { if (i > 0) System'
+c          NO_SOLUTION_CODE       Pascal's Triangle :: 
+go         runtime_error          Pascal's Triangle :: 0/3 in='5' exp='1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Pascal's Triangle :: 0/3 in='5' exp='1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Permutations :: 
+java       runtime_error          Permutations :: 0/3 in='1 2 3' exp='1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1' got='Runtime Error: /workspace/Main.java:42: error: incompatible types: List<Integer> cannot be converted to int[]\n        if (result != null) { for (int[] row : result) { if (row != null && row.length > 0) { for (int i = 0; i < row.length; i++) { if (i > 0) System'
+c          NO_SOLUTION_CODE       Permutations :: 
+go         runtime_error          Permutations :: 0/3 in='1 2 3' exp='1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Plus One :: 
+cpp        runtime_error          Plus One :: 0/3 in='1 2 3' exp='1 2 4' got="Runtime Error: /workspace/code.cpp: In member function 'std::vector<int> Solution::plusOne(const std::vector<int>&)':\n/workspace/code.cpp:17:9: error: 'reverse' was not declared in this scope\n   17 |         reverse(result.begin(), result.end());\n      |      "
+c          NO_SOLUTION_CODE       Plus One :: 
+go         runtime_error          Plus One :: 0/3 in='1 2 3' exp='1 2 4' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Pow(x, n) :: 
+java       runtime_error          Pow(x, n) :: 0/3 in='2.00000\n10' exp='1024' got='Runtime Error: /workspace/Main.java:24: error: incompatible types: String cannot be converted to double\n        double result = sol.powxN(data);\n                                  ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get'
+cpp        runtime_error          Pow(x, n) :: 0/3 in='2.00000\n10' exp='1024' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:28:28: error: no matching function for call to 'Solution::powxN(std::string&)'\n   28 |     auto result = sol.powxN(data);\n      |                   ~~~~~~~~~^~~~~~\n  • there is 1"
+c          NO_SOLUTION_CODE       Pow(x, n) :: 
+go         runtime_error          Pow(x, n) :: 0/3 in='2.00000\n10' exp='1024' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used\n./main.go:35:18: cannot use data (variable of type string) as float64 value in argument to powxN'
+csharp     runtime_error          Pow(x, n) :: 0/3 in='2.00000\n10' exp='1024' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Product of Array Except Self :: 
+c          runtime_error          Product of Array Except Self :: 0/3 in='1 2 3 4' exp='24 12 8 6' got="Runtime Error: /workspace/code.c: In function 'productExceptSelf':\n/workspace/code.c:3:22: error: implicit declaration of function 'malloc' [-Wimplicit-function-declaration]\n    3 |     int* out = (int*)malloc(n * sizeof(int));\n      |                      ^~~"
+typescript NO_SOLUTION_CODE       Remove Duplicates from Sorted Array :: 
+c          runtime_error          Remove Duplicates from Sorted Array :: 0/3 in='1 1 2' exp='2' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Remove Invalid Parentheses :: 
+java       wrong_answer           Remove Invalid Parentheses :: 2/3 in='()())()' exp='(())()\n()()()' got='[]'
+cpp        memory_limit_exceeded  Remove Invalid Parentheses :: 0/3 in='()())()' exp='(())()\n()()()' got="Memory Limit Exceeded: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:66:10: error: no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'std::vector<std::__cxx11::basic_string<char> >')\n   66 |  "
+c          NO_SOLUTION_CODE       Remove Invalid Parentheses :: 
+go         runtime_error          Remove Invalid Parentheses :: 0/3 in='()())()' exp='(())()\n()()()' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Remove Invalid Parentheses :: 0/3 in='()())()' exp='(())()\n()()()' got='System.Collections.Generic.List`1[System.String]'
+typescript NO_SOLUTION_CODE       Remove Nth Node From End of List :: 
+java       runtime_error          Remove Nth Node From End of List :: 0/3 in='1 2 3 4 5\n2' exp='1 2 3 5' got='Runtime Error: /workspace/Main.java:45: error: incompatible types: int[] cannot be converted to ListNode\n        ListNode result = sol.removeNthNodeFromEndOfList(data);\n                                                         ^\nNote: Some messages have been si'
+cpp        runtime_error          Remove Nth Node From End of List :: 0/3 in='1 2 3 4 5\n2' exp='1 2 3 5' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:49:49: error: no matching function for call to 'Solution::removeNthNodeFromEndOfList(std::string&)'\n   49 |     auto result = sol.removeNthNodeFromEndOfList(data);\n      |       "
+c          NO_SOLUTION_CODE       Remove Nth Node From End of List :: 
+go         runtime_error          Remove Nth Node From End of List :: 0/3 in='1 2 3 4 5\n2' exp='1 2 3 5' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Remove Nth Node From End of List :: 0/3 in='1 2 3 4 5\n2' exp='1 2 3 5' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Reorder List :: 
+java       runtime_error          Reorder List :: 0/3 in='1 2 3 4' exp='1 4 2 3' got='Runtime Error: /workspace/Main.java:49: error: incompatible types: int[] cannot be converted to ListNode\n        sol.reorderList(data);\n                        ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 erro'
+cpp        runtime_error          Reorder List :: 0/3 in='1 2 3 4' exp='1 4 2 3' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:54:21: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'ListNode*'\n   54 |     sol.reorderList(data);\n      |                     ^~~~\n      |    "
+c          NO_SOLUTION_CODE       Reorder List :: 
+go         runtime_error          Reorder List :: 0/3 in='1 2 3 4' exp='1 4 2 3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Reorder List :: 0/3 in='1 2 3 4' exp='1 4 2 3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Reverse Bits :: 
+java       wrong_answer           Reverse Bits :: 2/3 in='1' exp='2147483648' got='-2147483648'
+cpp        wrong_answer           Reverse Bits :: 2/3 in='1' exp='2147483648' got='-2147483648'
+c          runtime_error          Reverse Bits :: 0/3 in='43261596' exp='964176192' got="Runtime Error: /workspace/code.c:1:1: error: unknown type name 'uint32_t'\n    1 | uint32_t reverseBits(uint32_t n) {\n      | ^~~~~~~~\n/workspace/code.c:1:1: note: 'uint32_t' is defined in header '<stdint.h>'; this is probably fixable by adding '#include <stdin"
+csharp     wrong_answer           Reverse Bits :: 2/3 in='1' exp='2147483648' got='-2147483648'
+typescript NO_SOLUTION_CODE       Reverse Linked List :: 
+java       runtime_error          Reverse Linked List :: 0/3 in='1 2 3 4 5' exp='5 4 3 2 1' got='Runtime Error: /workspace/Main.java:31: error: incompatible types: int[] cannot be converted to ListNode\n        ListNode result = sol.reverseLinkedList(data);\n                                                ^\nNote: Some messages have been simplified; recompil'
+cpp        runtime_error          Reverse Linked List :: 0/3 in='1 2 3 4 5' exp='5 4 3 2 1' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:35:41: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'ListNode*'\n   35 |     auto result = sol.reverseLinkedList(data);\n      |                 "
+c          NO_SOLUTION_CODE       Reverse Linked List :: 
+go         runtime_error          Reverse Linked List :: 0/3 in='1 2 3 4 5' exp='5 4 3 2 1' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Reverse Linked List :: 0/3 in='1 2 3 4 5' exp='5 4 3 2 1' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Reverse String :: 
+java       runtime_error          Reverse String :: 0/3 in='h e l l o' exp='o l l e h' got='Runtime Error: /workspace/Main.java:24: error: incompatible types: int[] cannot be converted to String[]\n        sol.reverseString(s);\n                          ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 err'
+cpp        runtime_error          Reverse String :: 0/3 in='h e l l o' exp='o l l e h' got='Runtime Error: /workspace/code.cpp: In member function \'void Solution::reverseString(const std::vector<std::__cxx11::basic_string<char> >&)\':\n/workspace/code.cpp:12:13: error: \'cout\' was not declared in this scope\n   12 |             cout << reversed[i] << " "'
+c          runtime_error          Reverse String :: 0/3 in='h e l l o' exp='o l l e h' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+go         runtime_error          Reverse String :: 0/3 in='h e l l o' exp='o l l e h' got='Runtime Error: # command-line-arguments\n./main.go:5:2: "fmt" imported and not used\n./main.go:30:51: cannot assign to s[ii] (neither addressable nor a map index expression)\n./main.go:31:16: cannot use s (variable of type []int) as []string value in argument to '
+csharp     runtime_error          Reverse String :: 0/3 in='h e l l o' exp='o l l e h' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Reverse Words in a String :: 
+c          runtime_error          Reverse Words in a String :: 0/3 in='the sky is blue' exp='blue is sky the' got='Runtime Error: /workspace/code.c: In function \'reverseWords\':\n/workspace/code.c:3:20: error: implicit declaration of function \'strtok\' [-Wimplicit-function-declaration]\n    3 |     for (char* p = strtok(s, " "); p; p = strtok(NULL, " ")) words[n++] = p;\n      '
+go         runtime_error          Reverse Words in a String :: 0/3 in='the sky is blue' exp='blue is sky the' got='Runtime Error: # command-line-arguments\n./main.go:7:2: "strconv" imported and not used'
+csharp     runtime_error          Reverse Words in a String :: 0/3 in='the sky is blue' exp='blue is sky the' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Rotate Array :: 
+cpp        wrong_answer           Rotate Array :: 0/3 in='1 2 3 4 5 6 7\n3' exp='5 6 7 1 2 3 4' got=''
+c          runtime_error          Rotate Array :: 0/3 in='1 2 3 4 5 6 7\n3' exp='5 6 7 1 2 3 4' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+go         runtime_error          Rotate Array :: 0/3 in='1 2 3 4 5 6 7\n3' exp='5 6 7 1 2 3 4' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Rotate Array :: 0/3 in='1 2 3 4 5 6 7\n3' exp='5 6 7 1 2 3 4' got=''
+typescript NO_SOLUTION_CODE       Rotate Image :: 
+java       runtime_error          Rotate Image :: 0/3 in='3\n1 2 3\n4 5 6\n7 8 9' exp='7 4 1\n8 5 2\n9 6 3' got='Runtime Error: Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0\n\tat Solution.rotateImage(Main.java:9)\n\tat Main.main(Main.java:34)'
+cpp        runtime_error          Rotate Image :: 0/3 in='3\n1 2 3\n4 5 6\n7 8 9' exp='7 4 1\n8 5 2\n9 6 3' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:30:21: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<int> >&'\n   30 |     sol.rotateImage(data);\n      |                     ^~~~\n      |                  "
+c          NO_SOLUTION_CODE       Rotate Image :: 
+go         runtime_error          Rotate Image :: 0/3 in='3\n1 2 3\n4 5 6\n7 8 9' exp='7 4 1\n8 5 2\n9 6 3' got='Runtime Error: # command-line-arguments\n./main.go:5:2: "fmt" imported and not used\n./main.go:38:14: cannot use data (variable of type []int) as [][]int value in argument to rotateImage'
+csharp     runtime_error          Rotate Image :: 0/3 in='3\n1 2 3\n4 5 6\n7 8 9' exp='7 4 1\n8 5 2\n9 6 3' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Same Tree :: 
+java       runtime_error          Same Tree :: 0/3 in='1 2 3\n1 2 3' exp='true' got='Runtime Error: /workspace/Main.java:31: error: method sameTree in class Solution cannot be applied to given types;\n        boolean result = sol.sameTree(data);\n                            ^\n  required: TreeNode,TreeNode\n  found:    String\n  reason: actual and '
+cpp        runtime_error          Same Tree :: 0/3 in='1 2 3\n1 2 3' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:32:31: error: no matching function for call to 'Solution::sameTree(std::string&)'\n   32 |     auto result = sol.sameTree(data);\n      |                   ~~~~~~~~~~~~^~~~~~\n  • t"
+c          NO_SOLUTION_CODE       Same Tree :: 
+go         runtime_error          Same Tree :: 0/3 in='1 2 3\n1 2 3' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Same Tree :: 0/3 in='1 2 3\n1 2 3' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Search Insert Position :: 
+c          runtime_error          Search Insert Position :: 0/3 in='1 3 5 6\n5' exp='2' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Search a 2D Matrix :: 
+java       runtime_error          Search a 2D Matrix :: 0/3 in='1 3 5 7\n10 11 16 20\n23 30 34 60\n3' exp='true' got='Runtime Error: /workspace/Main.java:10: error: cannot find symbol\n                if (data[i][j] == target) {\n                                  ^\n  symbol:   variable target\n  location: class Solution\n1 error'
+cpp        runtime_error          Search a 2D Matrix :: 0/3 in='1 3 5 7\n10 11 16 20\n23 30 34 60\n3' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:30:38: error: no matching function for call to 'Solution::searchA2dMatrix(std::vector<int>&)'\n   30 |     auto result = sol.searchA2dMatrix(data);\n      |                   ~~~~~"
+c          NO_SOLUTION_CODE       Search a 2D Matrix :: 
+go         runtime_error          Search a 2D Matrix :: 0/3 in='1 3 5 7\n10 11 16 20\n23 30 34 60\n3' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:31:28: not enough arguments in call to searchA2dMatrix\n\thave ([]int)\n\twant ([][]int, int)'
+csharp     runtime_error          Search a 2D Matrix :: 0/3 in='1 3 5 7\n10 11 16 20\n23 30 34 60\n3' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Search a 2D Matrix II :: 
+java       runtime_error          Search a 2D Matrix II :: 0/3 in='1 4 7 11\n2 5 8 12\n3 6 9 16\n10 13 14 17\n5' exp='true' got='Runtime Error: /workspace/Main.java:10: error: cannot find symbol\n                if (data[i][j] == target) {\n                                  ^\n  symbol:   variable target\n  location: class Solution\n1 error'
+cpp        runtime_error          Search a 2D Matrix II :: 0/3 in='1 4 7 11\n2 5 8 12\n3 6 9 16\n10 13 14 17\n5' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:30:40: error: no matching function for call to 'Solution::searchA2dMatrixIi(std::vector<int>&)'\n   30 |     auto result = sol.searchA2dMatrixIi(data);\n      |                   ~"
+c          NO_SOLUTION_CODE       Search a 2D Matrix II :: 
+go         runtime_error          Search a 2D Matrix II :: 0/3 in='1 4 7 11\n2 5 8 12\n3 6 9 16\n10 13 14 17\n5' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:31:30: not enough arguments in call to searchA2dMatrixIi\n\thave ([]int)\n\twant ([][]int, int)'
+csharp     runtime_error          Search a 2D Matrix II :: 0/3 in='1 4 7 11\n2 5 8 12\n3 6 9 16\n10 13 14 17\n5' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Search in Rotated Sorted Array :: 
+c          runtime_error          Search in Rotated Sorted Array :: 0/3 in='4 5 6 7 0 1 2\n0' exp='4' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Serialize and Deserialize Binary Tree :: 
+java       runtime_error          Serialize and Deserialize Binary Tree :: 0/3 in='1 2 3 null null 4 5' exp='1 2 3 null null 4 5' got='Runtime Error: /workspace/Main.java:60: error: incompatible types: String cannot be converted to TreeNode\n        String result = sol.serializeAndDeserializeBinaryTree(data);\n                                                              ^\nNote: Some messages h'
+cpp        runtime_error          Serialize and Deserialize Binary Tree :: 0/3 in='1 2 3 null null 4 5' exp='1 2 3 null null 4 5' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:71:57: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   71 |     auto result = sol.serializeAndDeserializeBinaryTree(data);\n      | "
+c          NO_SOLUTION_CODE       Serialize and Deserialize Binary Tree :: 
+go         runtime_error          Serialize and Deserialize Binary Tree :: 0/3 in='1 2 3 null null 4 5' exp='1 2 3 null null 4 5' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Serialize and Deserialize Binary Tree :: 0/3 in='1 2 3 null null 4 5' exp='1 2 3 null null 4 5' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Set Matrix Zeroes :: 
+cpp        runtime_error          Set Matrix Zeroes :: 0/3 in='3 3\n1 1 1\n1 0 1\n1 1 1' exp='1 0 1\n0 0 0\n1 0 1' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:45:25: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<int> >&'\n   45 |     sol.setMatrixZeroes(data);\n      |                         ^~~~\n      |          "
+c          NO_SOLUTION_CODE       Set Matrix Zeroes :: 
+go         runtime_error          Set Matrix Zeroes :: 0/3 in='3 3\n1 1 1\n1 0 1\n1 1 1' exp='1 0 1\n0 0 0\n1 0 1' got='Runtime Error: # command-line-arguments\n./main.go:5:2: "fmt" imported and not used\n./main.go:54:18: cannot use data (variable of type []int) as [][]int value in argument to setMatrixZeroes'
+csharp     runtime_error          Set Matrix Zeroes :: 0/3 in='3 3\n1 1 1\n1 0 1\n1 1 1' exp='1 0 1\n0 0 0\n1 0 1' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Single Number :: 
+c          runtime_error          Single Number :: 0/3 in='2 2 1' exp='1' got="Runtime Error: /workspace/code.c: In function 'singleNumber':\n/workspace/code.c:7:22: error: implicit declaration of function 'calloc' [-Wimplicit-function-declaration]\n    7 |     int* cnt = (int*)calloc(range, sizeof(int));\n      |                      ^~~~~"
+typescript NO_SOLUTION_CODE       Sliding Window Maximum :: 
+java       wrong_answer           Sliding Window Maximum :: 1/3 in='1\n1' exp='1' got='[]'
+cpp        runtime_error          Sliding Window Maximum :: 0/3 in='1 3 -1 -3 5 3 6 7\n3' exp='3 3 5 5 6 7' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:33:43: error: no matching function for call to 'Solution::slidingWindowMaximum(std::vector<int>&)'\n   33 |     auto result = sol.slidingWindowMaximum(data);\n      |              "
+c          NO_SOLUTION_CODE       Sliding Window Maximum :: 
+go         runtime_error          Sliding Window Maximum :: 0/3 in='1 3 -1 -3 5 3 6 7\n3' exp='3 3 5 5 6 7' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Sliding Window Maximum :: 0/3 in='1 3 -1 -3 5 3 6 7\n3' exp='3 3 5 5 6 7' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Sort Colors :: 
+cpp        wrong_answer           Sort Colors :: 0/3 in='2 0 2 1 1 0' exp='0 0 1 1 2 2' got=''
+c          NO_SOLUTION_CODE       Sort Colors :: 
+go         runtime_error          Sort Colors :: 0/3 in='2 0 2 1 1 0' exp='0 0 1 1 2 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Sort Colors :: 0/3 in='2 0 2 1 1 0' exp='0 0 1 1 2 2' got=''
+typescript NO_SOLUTION_CODE       Spiral Matrix :: 
+cpp        runtime_error          Spiral Matrix :: 0/3 in='3 3\n1 2 3\n4 5 6\n7 8 9' exp='1 2 3 6 9 8 7 4 5' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:49:36: error: cannot convert 'std::vector<int>' to 'std::vector<std::vector<int> >&'\n   49 |     auto result = sol.spiralMatrix(data);\n      |                                    "
+c          NO_SOLUTION_CODE       Spiral Matrix :: 
+go         runtime_error          Spiral Matrix :: 0/3 in='3 3\n1 2 3\n4 5 6\n7 8 9' exp='1 2 3 6 9 8 7 4 5' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Spiral Matrix :: 0/3 in='3 3\n1 2 3\n4 5 6\n7 8 9' exp='1 2 3 6 9 8 7 4 5' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Sqrt(x) :: 
+c          runtime_error          Sqrt(x) :: 0/3 in='4' exp='2' got="Runtime Error: /usr/bin/ld: /lib/aarch64-linux-gnu/crt1.o: in function `__wrap_main':\n(.text+0x38): undefined reference to `main'\ncollect2: error: ld returned 1 exit status"
+typescript NO_SOLUTION_CODE       Squares of a Sorted Array :: 
+c          runtime_error          Squares of a Sorted Array :: 0/3 in='-4 -1 0 3 10' exp='0 1 9 16 100' got="Runtime Error: /workspace/code.c: In function 'sortedSquares':\n/workspace/code.c:6:22: error: implicit declaration of function 'malloc' [-Wimplicit-function-declaration]\n    6 |     int* out = (int*)malloc(n*sizeof(int));\n      |                      ^~~~~~\n/w"
+go         runtime_error          Squares of a Sorted Array :: 0/3 in='-4 -1 0 3 10' exp='0 1 9 16 100' got='Runtime Error: # command-line-arguments\n./main.go:16:5: undefined: sort'
+typescript NO_SOLUTION_CODE       Subarray Sum Equals K :: 
+java       runtime_error          Subarray Sum Equals K :: 0/3 in='1 1 1\n2' exp='2' got='Runtime Error: /workspace/Main.java:27: error: method subarraySumEqualsK in class Solution cannot be applied to given types;\n        int result = sol.subarraySumEqualsK(data);\n                        ^\n  required: int[],int\n  found:    int[]\n  reason: actual a'
+cpp        runtime_error          Subarray Sum Equals K :: 0/3 in='1 1 1\n2' exp='2' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:34:41: error: no matching function for call to 'Solution::subarraySumEqualsK(std::vector<int>&)'\n   34 |     auto result = sol.subarraySumEqualsK(data);\n      |                  "
+c          NO_SOLUTION_CODE       Subarray Sum Equals K :: 
+go         runtime_error          Subarray Sum Equals K :: 0/3 in='1 1 1\n2' exp='2' got='Runtime Error: # command-line-arguments\n./main.go:18:23: undefined: k'
+csharp     runtime_error          Subarray Sum Equals K :: 0/3 in='1 1 1\n2' exp='2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Subsets :: 
+java       runtime_error          Subsets :: 0/3 in='1 2 3' exp='\n1\n2\n1 2\n3\n1 3\n2 3\n1 2 3' got='Runtime Error: /workspace/Main.java:32: error: incompatible types: List<Integer> cannot be converted to int[]\n        if (result != null) { for (int[] row : result) { if (row != null && row.length > 0) { for (int i = 0; i < row.length; i++) { if (i > 0) System'
+c          NO_SOLUTION_CODE       Subsets :: 
+go         runtime_error          Subsets :: 0/3 in='1 2 3' exp='\n1\n2\n1 2\n3\n1 3\n2 3\n1 2 3' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Symmetric Tree :: 
+java       runtime_error          Symmetric Tree :: 0/3 in='1 2 2 3 4 4 3' exp='true' got='Runtime Error: /workspace/Main.java:34: error: incompatible types: String cannot be converted to TreeNode\n        boolean result = sol.symmetricTree(data);\n                                           ^\nNote: Some messages have been simplified; recompile with -X'
+cpp        runtime_error          Symmetric Tree :: 0/3 in='1 2 2 3 4 4 3' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:35:37: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   35 |     auto result = sol.symmetricTree(data);\n      |                     "
+c          NO_SOLUTION_CODE       Symmetric Tree :: 
+go         runtime_error          Symmetric Tree :: 0/3 in='1 2 2 3 4 4 3' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Symmetric Tree :: 0/3 in='1 2 2 3 4 4 3' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Target Sum :: 
+java       wrong_answer           Target Sum :: 0/3 in='1 1 1 1 1\n3' exp='5' got='0'
+cpp        wrong_answer           Target Sum :: 0/3 in='1 1 1 1 1\n3' exp='5' got='0'
+c          NO_SOLUTION_CODE       Target Sum :: 
+go         runtime_error          Target Sum :: 0/3 in='1 1 1 1 1\n3' exp='5' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Target Sum :: 0/3 in='1 1 1 1 1\n3' exp='5' got='0'
+typescript NO_SOLUTION_CODE       Top K Frequent Elements :: 
+cpp        memory_limit_exceeded  Top K Frequent Elements :: 0/3 in='1 1 1 2 2 3\n2' exp='1 2' got="Memory Limit Exceeded: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:39:10: error: no match for 'operator<<' (operand types are 'std::ostream' {aka 'std::basic_ostream<char>'} and 'std::vector<int>')\n   39 |     cout << result << endl;\n   "
+c          NO_SOLUTION_CODE       Top K Frequent Elements :: 
+go         runtime_error          Top K Frequent Elements :: 0/3 in='1 1 1 2 2 3\n2' exp='1 2' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Top K Frequent Elements :: 0/3 in='1 1 1 2 2 3\n2' exp='1 2' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Trapping Rain Water :: 
+c          runtime_error          Trapping Rain Water :: 0/3 in='0 1 0 2 1 0 1 3 2 1 2 1' exp='6' got="Runtime Error: /workspace/code.c: In function 'trap':\n/workspace/code.c:3:23: error: implicit declaration of function 'malloc' [-Wimplicit-function-declaration]\n    3 |     int* left = (int*)malloc(n*sizeof(int));\n      |                       ^~~~~~\n/workspac"
+typescript NO_SOLUTION_CODE       Two Sum :: 
+c          NO_SOLUTION_CODE       Two Sum :: 
+typescript NO_SOLUTION_CODE       Two Sum II - Input Array Is Sorted :: 
+c          runtime_error          Two Sum II - Input Array Is Sorted :: 0/3 in='2 7 11 15\n9' exp='1 2' got="Runtime Error: /workspace/code.c: In function 'twoSum':\n/workspace/code.c:3:22: error: implicit declaration of function 'malloc' [-Wimplicit-function-declaration]\n    3 |     int* out = (int*)malloc(2*sizeof(int));\n      |                      ^~~~~~\n/workspac"
+typescript NO_SOLUTION_CODE       Unique Binary Search Trees :: 
+c          NO_SOLUTION_CODE       Unique Binary Search Trees :: 
+typescript NO_SOLUTION_CODE       Unique Paths :: 
+c          NO_SOLUTION_CODE       Unique Paths :: 
+go         runtime_error          Unique Paths :: 0/3 in='3\n7' exp='28' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+typescript NO_SOLUTION_CODE       Valid Anagram :: 
+cpp        wrong_answer           Valid Anagram :: 0/3 in='anagram\nnagaram' exp='true' got='1'
+c          NO_SOLUTION_CODE       Valid Anagram :: 
+go         runtime_error          Valid Anagram :: 0/3 in='anagram\nnagaram' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Valid Anagram :: 2/3 in='anagram\nnagaram' exp='true' got='false'
+typescript NO_SOLUTION_CODE       Valid Palindrome :: 
+cpp        wrong_answer           Valid Palindrome :: 0/3 in='A man a plan a canal Panama' exp='true' got='1'
+c          runtime_error          Valid Palindrome :: 0/3 in='A man a plan a canal Panama' exp='true' got="Runtime Error: /workspace/code.c: In function 'isPalindrome':\n/workspace/code.c:3:25: error: implicit declaration of function 'isalnum' [-Wimplicit-function-declaration]\n    3 |     for (; *s; s++) if (isalnum((unsigned char)*s)) t[len++] = tolower((unsigned c"
+go         runtime_error          Valid Palindrome :: 0/3 in='A man a plan a canal Panama' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+typescript NO_SOLUTION_CODE       Valid Parentheses :: 
+java       wrong_answer           Valid Parentheses :: 2/3 in='([)]' exp='false' got='true'
+cpp        wrong_answer           Valid Parentheses :: 0/3 in='()' exp='true' got='1'
+c          runtime_error          Valid Parentheses :: 0/3 in='()' exp='true' got="Runtime Error: /workspace/code.c: In function 'isValid':\n/workspace/code.c:4:45: warning: missing terminating ' character\n    4 |         if (*s == '(' || *s == '[' || *s == '{\n      |                                             ^\n/workspace/code.c:4:45: error"
+go         runtime_error          Valid Parentheses :: 0/3 in='()' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Valid Parentheses :: 2/3 in='([)]' exp='false' got='true'
+typescript NO_SOLUTION_CODE       Validate Binary Search Tree :: 
+java       runtime_error          Validate Binary Search Tree :: 0/3 in='2 1 3' exp='true' got='Runtime Error: /workspace/Main.java:31: error: incompatible types: String cannot be converted to TreeNode\n        boolean result = sol.validateBinarySearchTree(data);\n                                                      ^\nNote: Some messages have been simplif'
+cpp        runtime_error          Validate Binary Search Tree :: 0/3 in='2 1 3' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:36:48: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'TreeNode*'\n   36 |     auto result = sol.validateBinarySearchTree(data);\n      |          "
+c          NO_SOLUTION_CODE       Validate Binary Search Tree :: 
+go         runtime_error          Validate Binary Search Tree :: 0/3 in='2 1 3' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body'
+csharp     runtime_error          Validate Binary Search Tree :: 0/3 in='2 1 3' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Word Break :: 
+java       runtime_error          Word Break :: 0/3 in='leetcode\nleet code' exp='true' got='Runtime Error: /workspace/Main.java:31: error: incompatible types: int[] cannot be converted to List<String>\n        boolean result = sol.wordBreak(s, wordDict);\n                                          ^\nNote: Some messages have been simplified; recompile wi'
+cpp        runtime_error          Word Break :: 0/3 in='leetcode\nleet code' exp='true' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:34:36: error: cannot convert 'std::string' {aka 'std::__cxx11::basic_string<char>'} to 'std::vector<std::__cxx11::basic_string<char> >&'\n   34 |     auto result = sol.wordBreak(s"
+c          NO_SOLUTION_CODE       Word Break :: 
+go         runtime_error          Word Break :: 0/3 in='leetcode\nleet code' exp='true' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Word Break :: 0/3 in='leetcode\nleet code' exp='true' got='Runtime Error: The build failed. Fix the build errors and run again.'
+typescript NO_SOLUTION_CODE       Word Break II :: 
+java       wrong_answer           Word Break II :: 0/3 in='catsanddog\ncat cats and dog sand' exp='cats and dog\ncat sand dog' got='[cat sand dog, cats and dog]'
+cpp        runtime_error          Word Break II :: 0/3 in='catsanddog\ncat cats and dog sand' exp='cats and dog\ncat sand dog' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:44:34: error: no matching function for call to 'Solution::wordBreakIi(std::string&)'\n   44 |     auto result = sol.wordBreakIi(data);\n      |                   ~~~~~~~~~~~~~~~^~~"
+c          NO_SOLUTION_CODE       Word Break II :: 
+go         runtime_error          Word Break II :: 0/3 in='catsanddog\ncat cats and dog sand' exp='cats and dog\ncat sand dog' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     wrong_answer           Word Break II :: 0/3 in='catsanddog\ncat cats and dog sand' exp='cats and dog\ncat sand dog' got='System.Collections.Generic.List`1[System.String]'
+typescript NO_SOLUTION_CODE       Word Search II :: 
+java       runtime_error          Word Search II :: 0/3 in='o a a n\ne t a e\ni h k r\ni f l v\noath pea eat rain' exp='oath eat' got='Runtime Error: /workspace/Main.java:51: error: method wordSearchIi in class Solution cannot be applied to given types;\n        List<String> result = sol.wordSearchIi(data);\n                                 ^\n  required: char[][],String[]\n  found:    int[][]\n  '
+cpp        runtime_error          Word Search II :: 0/3 in='o a a n\ne t a e\ni h k r\ni f l v\noath pea eat rain' exp='oath eat' got="Runtime Error: /workspace/code.cpp: In function 'int main()':\n/workspace/code.cpp:47:35: error: no matching function for call to 'Solution::wordSearchIi(std::vector<int>&)'\n   47 |     auto result = sol.wordSearchIi(data);\n      |                   ~~~~~~~~~~~"
+c          NO_SOLUTION_CODE       Word Search II :: 
+go         runtime_error          Word Search II :: 0/3 in='o a a n\ne t a e\ni h k r\ni f l v\noath pea eat rain' exp='oath eat' got='Runtime Error: # command-line-arguments\n./main.go:11:1: syntax error: non-declaration statement outside function body\n./main.go:13:1: syntax error: imports must appear before other declarations'
+csharp     runtime_error          Word Search II :: 0/3 in='o a a n\ne t a e\ni h k r\ni f l v\noath pea eat rain' exp='oath eat' got='Runtime Error: The build failed. Fix the build errors and run again.'

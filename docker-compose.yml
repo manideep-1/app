@@ -2,8 +2,9 @@
 services:
   mongodb:
     image: mongo:7
+    # Bound to localhost only: the database has no password, so it must not be reachable from outside.
     ports:
-      - "27017:27017"
+      - "127.0.0.1:${MONGO_PORT:-27017}:27017"
     volumes:
       - mongodb_data:/data/db
     healthcheck:
@@ -67,18 +68,37 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "8000:8000"
+      - "${BACKEND_PORT:-8000}:8000"
+    # Put the settings below in a .env file next to this file (never commit it). See docs/hosting.md.
     environment:
       MONGO_URL: mongodb://mongodb:27017
       DB_NAME: ifelse_db
-      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
-      # Use explicit origins when frontend uses credentials (required for auth). * is rejected by browsers.
+      # production: refuses a weak JWT_SECRET, never creates the default admin, never runs code outside a container.
+      APP_ENV: ${APP_ENV:-production}
+      # Required in production: a private random value, 32+ characters. The backend will not start without it.
+      JWT_SECRET: ${JWT_SECRET:-}
+      # Explicit origins of the frontend (required for auth). * is rejected by browsers.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       # Shared volume so runner containers can see code written by the backend (required when backend runs in Docker)
       RUNNER_WORKSPACE: /runner_workspace
       RUNNER_VOLUME: ifelse_runner_workspace
-      # Optional: AI Coach. Set OPENAI_API_KEY in a .env file in the project root (do not commit the key).
+      # Admin account, created or updated at startup (password: 12+ characters).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Shared "Try demo" login (non-admin, public password). Off unless set to true.
+      ENABLE_DEMO_ACCOUNT: ${ENABLE_DEMO_ACCOUNT:-false}
+      # Signup emails (OTP). Without these, signup codes are only written to the backend log.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      APP_NAME: ${APP_NAME:-ifelse}
+      # Optional: Google Sign-In and the AI Coach.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ifelse_runner_workspace:/runner_workspace
@@ -105,4 +125,6 @@ services:
 
 volumes:
   mongodb_data:
+  # Fixed name: the backend passes this exact name to `docker run -v` for the runner containers.
   ifelse_runner_workspace:
+    name: ifelse_runner_workspace

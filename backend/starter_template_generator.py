@@ -3,6 +3,7 @@ Metadata-driven starter and driver code generation for all supported languages.
 Single source of truth: function_metadata (with optional per-language types).
 When return_type_by_language / type_by_language are set, exact types are used; no fallback.
 """
+import re
 from typing import List, Optional
 from models import ProblemFunctionMetadata, ProblemFunctionParam, Language, SUPPORTED_LANGUAGES
 
@@ -205,6 +206,8 @@ def _default_return_value(return_type: str, lang: str) -> str:
     if rt in ("bool", "boolean"):
         if lang in ("java", "csharp"):
             return "return false;"
+        if lang == "python":
+            return "return False"
         return "return false"
     if rt in ("str", "string"):
         if lang in ("java", "csharp"):
@@ -215,6 +218,44 @@ def _default_return_value(return_type: str, lang: str) -> str:
     return "return 0"
 
 
+_PY_HINT_ALIASES = {
+    "String": "str", "string": "str", "Integer": "int", "integer": "int", "long": "int", "Long": "int",
+    "boolean": "bool", "Boolean": "bool", "double": "float", "Double": "float", "void": "None",
+}
+_PY_HINT_NAMES = {"int", "str", "bool", "float", "None", "List", "Optional", "Dict", "Set", "Tuple"}
+
+
+def _python_hint(type_text: str) -> str:
+    """Return a valid Python annotation for the type, or "" when it cannot be expressed safely."""
+    t = (type_text or "").strip()
+    if not t:
+        return ""
+    t = re.sub(r"[A-Za-z_]\w*", lambda m: _PY_HINT_ALIASES.get(m.group(0), m.group(0)), t)
+    if not re.fullmatch(r"[\w\[\], ]+", t) or t.count("[") != t.count("]"):
+        return ""
+    if any(name not in _PY_HINT_NAMES for name in re.findall(r"[A-Za-z_]\w*", t)):
+        return ""
+    if re.search(r"\[\s*\]", t) or re.search(r"\d", t):
+        return ""
+    return t
+
+
+def _typed_default_return(default_ret: str, ret: str, language: str) -> str:
+    """Make the placeholder return statement compile for the declared return type."""
+    r = (ret or "").strip()
+    if language in ("java", "csharp") and default_ret.startswith("return new int[0]"):
+        m = re.fullmatch(r"(?:I?List|ArrayList|Collection|IEnumerable)<(.+)>", r)
+        if m:
+            return "return new ArrayList<>();" if language == "java" else f"return new List<{m.group(1)}>();"
+        m = re.fullmatch(r"([\w<>, ]+?)((?:\[\])+)", r)
+        if m:
+            depth = len(m.group(2)) // 2
+            return f"return new {m.group(1)}[0]{'[]' * (depth - 1)};"
+    if language in ("cpp", "c") and default_ret.startswith("return") and not default_ret.rstrip().endswith(";"):
+        return default_ret.rstrip() + ";"
+    return default_ret
+
+
 def generate_starter(metadata: ProblemFunctionMetadata, language: str) -> str:
     """Generate starter code from signature schema. Validates per-language types when set."""
     _validate_signature_for_language(metadata, language)
@@ -222,13 +263,19 @@ def generate_starter(metadata: ProblemFunctionMetadata, language: str) -> str:
     ret = _get_return_type(metadata, language)
     params = metadata.parameters or []
     # For default return value use the resolved type string (handles nested etc.)
-    default_ret = _default_return_value(ret, language)
+    default_ret = _typed_default_return(_default_return_value(ret, language), ret, language)
 
     if language == "python":
-        param_str = ", ".join(f"{p.name}: {_get_param_type(p, language)}" for p in params)
-        needs_list_import = "List[" in ret or any("List[" in _get_param_type(p, language) for p in params)
-        prefix = "from typing import List\n\n" if needs_list_import else ""
-        return f"{prefix}def {fn}({param_str}) -> {ret}:\n    # Write your code here\n    {default_ret}"
+        # Only emit annotations that are valid Python; a hint such as `String` or `List<Integer>`
+        # (inferred from another language) would make the starter crash before the user's code runs.
+        hints = [_python_hint(_get_param_type(p, language)) for p in params]
+        ret_hint = _python_hint(ret)
+        param_str = ", ".join(f"{p.name}: {h}" if h else p.name for p, h in zip(params, hints))
+        used = " ".join(h for h in hints + [ret_hint] if h)
+        typing_names = [n for n in ("List", "Optional", "Dict", "Set", "Tuple") if re.search(rf"\b{n}\b", used)]
+        prefix = f"from typing import {', '.join(typing_names)}\n\n" if typing_names else ""
+        arrow = f" -> {ret_hint}" if ret_hint else ""
+        return f"{prefix}def {fn}({param_str}){arrow}:\n    # Write your code here\n    {default_ret}"
 
     if language == "javascript":
         param_str = ", ".join(p.name for p in params)

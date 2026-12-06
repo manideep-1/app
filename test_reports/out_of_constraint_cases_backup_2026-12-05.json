@@ -1,0 +1,81 @@
+{
+ "note": "Hidden test cases removed on 2026-12-05 because their arrays contain negative numbers, outside each problem's constraints; textbook-correct solutions failed them.",
+ "removed": {
+  "Target Sum": [
+   {
+    "input": "-1\n3",
+    "expected_output": "0",
+    "is_hidden": true
+   },
+   {
+    "input": "-1 0 1\n3",
+    "expected_output": "0",
+    "is_hidden": true
+   },
+   {
+    "input": "1 0 -1\n3",
+    "expected_output": "0",
+    "is_hidden": true
+   },
+   {
+    "input": "-2 -2 -2 -2 -2\n3",
+    "expected_output": "0",
+    "is_hidden": true
+   },
+   {
+    "input": "-1 -1 -1 -1 -1\n3",
+    "expected_output": "5",
+    "is_hidden": true
+   }
+  ],
+  "Partition Equal Subset Sum": [
+   {
+    "input": "-1",
+    "expected_output": "False",
+    "is_hidden": true
+   },
+   {
+    "input": "-1 0 1",
+    "expected_output": "True",
+    "is_hidden": true
+   },
+   {
+    "input": "1 0 -1",
+    "expected_output": "True",
+    "is_hidden": true
+   },
+   {
+    "input": "-2 2 8 2",
+    "expected_output": "False",
+    "is_hidden": true
+   },
+   {
+    "input": "-1 3 9 3",
+    "expected_output": "False",
+    "is_hidden": true
+   }
+  ],
+  "Maximum XOR of Two Numbers in an Array": [
+   {
+    "input": "-1",
+    "expected_output": "0",
+    "is_hidden": true
+   },
+   {
+    "input": "-1 0 1",
+    "expected_output": "1",
+    "is_hidden": true
+   },
+   {
+    "input": "1 0 -1",
+    "expected_output": "1",
+    "is_hidden": true
+   },
+   {
+    "input": "0 7 2 22 -1 5",
+    "expected_output": "22",
+    "is_hidden": true
+   }
+  ]
+ }
+}

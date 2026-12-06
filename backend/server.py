@@ -31,9 +31,11 @@ from models import (
 )
 from auth import (
     get_password_hash, verify_password, create_access_token,
-    create_refresh_token, get_current_user, get_current_admin_user, security, get_user_id_from_refresh_token
+    create_refresh_token, get_current_user, get_current_admin_user, security, get_user_id_from_refresh_token,
+    IS_PRODUCTION,
 )
 from code_executor import CodeExecutor, get_available_runtimes
+from answer_checkers import get_checker
 from docker_executor import run_in_docker
 from signature_validator import validate_signature
 from email_otp import send_otp_email, get_otp_expire_minutes, generate_otp, smtp_configured
@@ -331,7 +333,7 @@ def _get_required_env(name: str) -> str:
         raise RuntimeError(f"Missing required environment variable: {name}")
     return val.strip()
 
-from database import client, db, get_db
+from database import client, db, get_db, DB_NOT_CONFIGURED_MSG
 
 # Create the main app
 app = FastAPI(title="ifelse API", version="1.0.0")
@@ -387,10 +389,42 @@ def _is_generic_python_driver(driver_code: str) -> bool:
     )
 
 
+def _ensure_language_available(problem: dict, language) -> None:
+    """Reject run/submit in a language that is not offered for this problem."""
+    from language_availability import is_language_available
+    if not is_language_available((problem or {}).get("title") or "", language):
+        lang = getattr(language, "value", language)
+        raise HTTPException(
+            status_code=400,
+            detail=f"{lang} is not available for this problem yet. Please pick another language.",
+        )
+
+
+def _uses_language_contract(problem: dict, language) -> bool:
+    """True when this language is judged through a language contract (own starter + driver)."""
+    try:
+        import language_contracts
+        return language_contracts.has_contract(language, (problem or {}).get("title") or "")
+    except Exception:
+        return False
+
+
 def build_full_code(problem: dict, user_code: str, language: str) -> str:
     from starter_template_generator import generate_driver
     from models import ProblemFunctionMetadata
     user_code = (user_code or "").strip()
+    if language == "typescript":
+        # TypeScript is judged with the JavaScript contract: the runner transpiles without type
+        # checking, so the (hand-tuned, verified) JavaScript driver is valid TypeScript as-is.
+        return build_full_code(problem, user_code, "javascript")
+    # Language contracts (typed drivers for trees, lists, matrices, design classes) carry their own driver.
+    try:
+        import language_contracts
+        contract_source = language_contracts.build_source(language, (problem or {}).get("title") or "", user_code)
+        if contract_source:
+            return contract_source
+    except Exception:
+        logger.exception("Contract driver failed for %s; falling back to generated driver", language)
     driver_key = f"driver_code_{language}"
     existing_driver = ((problem or {}).get(driver_key) or "").strip()
     driver = existing_driver
@@ -492,6 +526,10 @@ def _validate_user_profile_fields(username: str, full_name: Optional[str]) -> No
 
 @api_router.post("/auth/register", response_model=Token, status_code=status.HTTP_201_CREATED)
 async def register(user_data: UserCreate, database=Depends(get_db)):
+    if IS_PRODUCTION:
+        # This route creates an account without proving the email address. Public signup goes through
+        # /auth/send-signup-otp + /auth/verify-signup-otp (or Google); keep this one for local tooling only.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sign up with an email verification code.")
     email_normalized = _normalize_email(user_data.email)
     if not email_normalized:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Email is required")
@@ -550,13 +588,18 @@ async def send_signup_otp(body: SendSignupOtpRequest, database=Depends(get_db)):
         "otp": otp,
         "expires_at": expires_at.isoformat(),
     })
+    if IS_PRODUCTION and not smtp_configured():
+        # Without mail there is no way to prove the address; never hand the code back to the caller.
+        await database.pending_signups.delete_many({"email": email_normalized})
+        logger.error("Signup blocked: SMTP is not configured (set SMTP_HOST, SMTP_PORT, MAIL_FROM).")
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Signup is temporarily unavailable.")
     try:
         send_otp_email(email_normalized, otp)
     except RuntimeError as e:
         await database.pending_signups.delete_many({"email": email_normalized})
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Unable to send email. Try again later.")
     response = {"message": "OTP sent to your email"}
-    if not smtp_configured():
+    if not smtp_configured() and not IS_PRODUCTION:
         response["dev_otp"] = otp
     return response
 
@@ -690,6 +733,9 @@ async def change_password(
 ):
     """Change password for current user."""
     current_user = await get_current_user(credentials, database)
+    if (current_user.email or "").lower() == _DEMO_EMAIL:
+        # Shared login: one visitor must not be able to lock everyone else out.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="The demo account's password cannot be changed.")
     current_password = (body.current_password or "").strip()
     new_password = (body.new_password or "").strip()
     if not verify_password(current_password, current_user.hashed_password):
@@ -899,7 +945,9 @@ async def get_problem(problem_id: str, database=Depends(get_db)):
         except Exception:
             pass
     if meta and isinstance(meta, dict) and meta_source == "inferred":
-        meta["function_name"] = _prefer_problem_entrypoint_name(
+        # Same naming rule as the run/submit path (_resolve_problem_metadata), so the starter shown
+        # in the editor defines exactly the function the judge calls.
+        meta["function_name"] = _starter_contract_function_name(problem) or _prefer_problem_entrypoint_name(
             problem.get("title") or "",
             meta.get("function_name") or "",
         )
@@ -955,7 +1003,16 @@ async def get_problem(problem_id: str, database=Depends(get_db)):
             metadata = ProblemFunctionMetadata(**meta)
             for lang in ("python", "javascript", "java", "cpp", "c", "go", "csharp", "typescript"):
                 key = f"starter_code_{lang}"
-                problem[key] = generate_starter(metadata, lang) or problem.get(key) or ""
+                stored = problem.get(key) or ""
+                if lang in ("python", "javascript") and re.search(r"^\s*class\s+\w+", stored, re.M):
+                    # Design problems: the stored class skeleton is the contract; a generated
+                    # single-function starter would not match the judge.
+                    continue
+                problem[key] = generate_starter(metadata, lang) or stored or ""
+            if meta_source == "inferred":
+                # No curated signature: TypeScript shares the JavaScript contract (same driver),
+                # so its starter must have the JavaScript shape rather than guessed types.
+                problem["starter_code_typescript"] = problem.get("starter_code_javascript") or problem.get("starter_code_typescript") or ""
             # Also align solution snippets to the same metadata contract by adding lightweight
             # adapter methods/wrappers when needed.
             if isinstance(problem.get("solutions"), list):
@@ -987,6 +1044,42 @@ async def get_problem(problem_id: str, database=Depends(get_db)):
         problem["youtube_video_url"] = f"https://www.youtube.com/watch?v={problem.get('youtube_video_id')}"
     if isinstance(problem.get("solutions"), list):
         problem["solutions"] = _filter_solution_languages_by_contract(problem, problem["solutions"])
+    # Java contract problems: starter and Solution-tab Java must match the typed judge driver.
+    try:
+        import language_contracts
+        language_contracts.apply_all_to_problem_payload(problem)
+    except Exception:
+        logger.exception("Applying language contracts to problem payload failed")
+    # Offer only languages whose official solution is verified for this problem, and do not show
+    # Solution-tab code for the others.
+    try:
+        from language_availability import available_languages
+        langs = available_languages(problem.get("title") or "")
+        problem["available_languages"] = langs
+        if isinstance(problem.get("solutions"), list):
+            hidden_keys = [SOLUTION_LANGUAGE_CODE_KEY[l] for l in SOLUTION_LANGUAGE_CODE_KEY
+                           if l not in langs and l not in ("python", "typescript")]
+            if hidden_keys:
+                cleaned = []
+                for approach in problem["solutions"]:
+                    if isinstance(approach, dict):
+                        approach = {k: v for k, v in approach.items() if k not in hidden_keys}
+                    cleaned.append(approach)
+                problem["solutions"] = cleaned
+        # Approaches whose code in a language fails the judge are not shown in that language.
+        if isinstance(problem.get("solutions"), list):
+            from language_availability import broken_approach_indexes
+            for lang, key in SOLUTION_LANGUAGE_CODE_KEY.items():
+                bad = set(broken_approach_indexes(problem.get("title") or "", lang))
+                if not bad:
+                    continue
+                keys = (key, "code_typescript") if lang == "javascript" else (key,)
+                problem["solutions"] = [
+                    ({k: v for k, v in a.items() if k not in keys} if i in bad and isinstance(a, dict) else a)
+                    for i, a in enumerate(problem["solutions"])
+                ]
+    except Exception:
+        logger.exception("Computing available languages failed")
     # Don't send driver code to client (used only on server for Run/Submit)
     for key in list(problem.keys()):
         if key.startswith("driver_code_"):
@@ -1172,13 +1265,14 @@ async def run_code(
     problem = await database.problems.find_one({"id": body.problem_id}, {"_id": 0})
     if not problem:
         raise HTTPException(status_code=404, detail="Problem not found")
+    _ensure_language_available(problem, body.language)
     _ensure_problem_execution_metadata(problem)
     meta = problem.get("function_metadata")
     if meta and isinstance(meta, dict):
         try:
             from models import ProblemFunctionMetadata
             metadata = ProblemFunctionMetadata(**meta)
-            ok, err = validate_signature(body.code or "", body.language, metadata)
+            ok, err = (True, None) if (_uses_language_contract(problem, body.language) or metadata.function_name == "__init__") else validate_signature(body.code or "", body.language, metadata)
             if not ok and err:
                 raise HTTPException(status_code=400, detail=err)
         except HTTPException:
@@ -1201,6 +1295,7 @@ async def run_code(
             body.language,
             test_cases,
             False,  # visible_only=False (we already filtered; no hidden in list)
+            get_checker(problem.get("title") or ""),
         )
     except Exception as e:
         logger.exception("Run code execution failed: %s", e)
@@ -1253,13 +1348,14 @@ async def submit_code(
     problem = await database.problems.find_one({"id": submission_data.problem_id}, {"_id": 0})
     if not problem:
         raise HTTPException(status_code=404, detail="Problem not found")
+    _ensure_language_available(problem, submission_data.language)
     _ensure_problem_execution_metadata(problem)
     meta = problem.get("function_metadata")
     if meta and isinstance(meta, dict):
         try:
             from models import ProblemFunctionMetadata
             metadata = ProblemFunctionMetadata(**meta)
-            ok, err = validate_signature(submission_data.code or "", submission_data.language, metadata)
+            ok, err = (True, None) if (_uses_language_contract(problem, submission_data.language) or metadata.function_name == "__init__") else validate_signature(submission_data.code or "", submission_data.language, metadata)
             if not ok and err:
                 raise HTTPException(status_code=400, detail=err)
         except HTTPException:
@@ -1276,6 +1372,7 @@ async def submit_code(
             submission_data.language,
             problem_obj.test_cases,
             False,
+            get_checker(problem.get("title") or ""),
         )
     except Exception as e:
         logger.exception("Submit code execution failed: %s", e)
@@ -2247,7 +2344,28 @@ async def get_user_activity(
 # ==================== HEALTH CHECK & RUNTIMES ====================
 @api_router.get("/health")
 async def health_check():
-    return {"status": "healthy", "service": "ifelse API"}
+    from database import db
+    if db is None:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "service": "ifelse API",
+                "error": "Database not configured. Copy backend/.env.example to backend/.env, set MONGO_URL and DB_NAME, and start MongoDB (e.g. mongod).",
+            },
+        )
+    try:
+        await db.command("ping")
+        return {"status": "healthy", "service": "ifelse API"}
+    except Exception as e:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "service": "ifelse API",
+                "error": f"MongoDB unreachable: {e}. Ensure MongoDB is running (e.g. mongod).",
+            },
+        )
 
 
 @api_router.get("/runtimes")
@@ -2271,39 +2389,127 @@ async def global_exception_handler(request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
+_DEFAULT_ADMIN_EMAIL = "admin@ifelse.com"
+_DEFAULT_ADMIN_PASSWORD = "admin123"
+_DEMO_EMAIL = "demo@ifelse.com"
+_DEMO_PASSWORD = "demo123"
+
+
+def _demo_account_enabled() -> bool:
+    """The shared demo login ("Try demo" button). Always on in development; opt-in in production."""
+    if not IS_PRODUCTION:
+        return True
+    return os.environ.get("ENABLE_DEMO_ACCOUNT", "").strip().lower() in ("1", "true", "yes")
+
+
 def _default_demo_admin_users():
-    """Default admin and demo user definitions (lowercase email for consistent lookup)."""
-    return [
-        UserInDB(
-            email="admin@ifelse.com",
+    """Default accounts (lowercase email for consistent lookup).
+
+    Both have publicly known passwords. The admin exists in development only; the demo account is a
+    non-admin shared login that production must opt into with ENABLE_DEMO_ACCOUNT=true.
+    """
+    users = []
+    if not IS_PRODUCTION:
+        users.append(UserInDB(
+            email=_DEFAULT_ADMIN_EMAIL,
             username="admin",
             full_name="Admin User",
             role=UserRole.ADMIN,
-            hashed_password=get_password_hash("admin123"),
-        ),
-        UserInDB(
-            email="demo@ifelse.com",
+            hashed_password=get_password_hash(_DEFAULT_ADMIN_PASSWORD),
+        ))
+    if _demo_account_enabled():
+        users.append(UserInDB(
+            email=_DEMO_EMAIL,
             username="demo",
             full_name="Demo User",
-            hashed_password=get_password_hash("demo123"),
-        ),
-    ]
+            hashed_password=get_password_hash(_DEMO_PASSWORD),
+        ))
+    return users
+
+
+def _email_query(email: str) -> dict:
+    return {"email": {"$regex": f"^{re.escape(email)}$", "$options": "i"}}
+
+
+async def _lock_default_account(email: str, default_password: str, hint: str) -> None:
+    """A database copied from a dev machine carries the default accounts; make a known password useless."""
+    existing = await db.users.find_one(_email_query(email))
+    if not existing:
+        return
+    try:
+        still_default = verify_password(default_password, existing.get("hashed_password") or "")
+    except Exception:
+        still_default = False
+    if still_default:
+        await db.users.update_one(
+            {"_id": existing["_id"]},
+            {"$set": {"hashed_password": get_password_hash(secrets.token_urlsafe(32))}},
+        )
+        logger.warning("Default account %s still had its default password; it has been locked. %s", email, hint)
+
+
+async def _lock_default_accounts_in_production():
+    await _lock_default_account(
+        _DEFAULT_ADMIN_EMAIL, _DEFAULT_ADMIN_PASSWORD,
+        "Set ADMIN_EMAIL and ADMIN_PASSWORD to create a real admin.",
+    )
+    if _demo_account_enabled():
+        # Opted in: make sure the shared login works and can never be more than a normal user.
+        await db.users.update_one(
+            _email_query(_DEMO_EMAIL),
+            {"$set": {"hashed_password": get_password_hash(_DEMO_PASSWORD), "role": UserRole.USER.value}},
+        )
+    else:
+        await _lock_default_account(_DEMO_EMAIL, _DEMO_PASSWORD, "Set ENABLE_DEMO_ACCOUNT=true to offer the demo login.")
+
+
+async def _ensure_env_admin():
+    """Create or update the admin named by ADMIN_EMAIL / ADMIN_PASSWORD (the way to get an admin in production)."""
+    email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
+    password = os.environ.get("ADMIN_PASSWORD") or ""
+    if not email or not password:
+        return
+    if len(password) < 12:
+        logger.warning("ADMIN_PASSWORD ignored: use at least 12 characters.")
+        return
+    existing = await db.users.find_one(_email_query(email))
+    if existing:
+        await db.users.update_one(
+            {"_id": existing["_id"]},
+            {"$set": {"role": UserRole.ADMIN.value, "hashed_password": get_password_hash(password)}},
+        )
+        logger.info("Admin account updated from ADMIN_EMAIL.")
+        return
+    username = re.sub(r"[^a-z0-9_]", "_", email.split("@")[0]) or "admin"
+    if await db.users.find_one({"username": username}):
+        username = f"{username}_{secrets.token_hex(3)}"
+    admin = UserInDB(
+        email=email,
+        username=username,
+        full_name="Admin",
+        role=UserRole.ADMIN,
+        hashed_password=get_password_hash(password),
+    )
+    user_dict = admin.model_dump()
+    user_dict["created_at"] = user_dict["created_at"].isoformat()
+    await db.users.insert_one(user_dict)
+    logger.info("Admin account created from ADMIN_EMAIL.")
 
 
 async def _ensure_default_users():
-    """Ensure demo and admin users exist so login works (creates only if missing by email)."""
+    """Ensure the default accounts exist (creates only if missing by email)."""
     try:
         for u in _default_demo_admin_users():
             # Case-insensitive: existing DB might have Demo@ifelse.com etc.
-            existing = await db.users.find_one(
-                {"email": {"$regex": f"^{re.escape(u.email)}$", "$options": "i"}}
-            )
-            if existing:
+            if await db.users.find_one(_email_query(u.email)):
                 continue
             user_dict = u.model_dump()
             user_dict["created_at"] = user_dict["created_at"].isoformat()
             await db.users.insert_one(user_dict)
             logger.info("Created default user: %s", u.email)
+        if IS_PRODUCTION:
+            await _lock_default_accounts_in_production()
+        await _ensure_env_admin()
     except Exception as e:
         logger.warning("Could not ensure default users: %s", e)
 
@@ -2316,12 +2522,14 @@ async def startup_validate():
     for r in coach_routes:
         methods = getattr(r, "methods", set()) or set()
         logger.info("Coach route: %s %s", list(methods)[0] if methods else "GET", r.path)
-    _get_required_env("MONGO_URL")
-    _get_required_env("DB_NAME")
+    if db is None:
+        logger.warning("MongoDB not configured: %s", DB_NOT_CONFIGURED_MSG)
+        return
     try:
         await db.command("ping")
     except Exception as e:
         logger.warning("MongoDB ping on startup: %s", e)
+        return
     await _ensure_default_users()
     try:
         await db.problems.create_index("id", unique=True)

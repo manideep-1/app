@@ -5,11 +5,16 @@ When Docker/images are unavailable, Python and JavaScript can run via local inte
 """
 import logging
 import os
+import resource
+import signal
 import shutil
 import subprocess
 import sys
 import tempfile
-from typing import Tuple
+import threading
+import time
+import uuid
+from typing import Optional, Tuple
 
 from models import Language
 
@@ -48,6 +53,7 @@ RUNNER_VOLUME_ENV = "RUNNER_VOLUME"
 RUNNER_WORKSPACE_ENV = "RUNNER_WORKSPACE"
 GO_RUNNER_CACHE_DIR_ENV = "GO_RUNNER_CACHE_DIR"
 FORCE_LOCAL_PYTHON_EXECUTION_ENV = "FORCE_LOCAL_PYTHON_EXECUTION"
+FORCE_LOCAL_JAVASCRIPT_EXECUTION_ENV = "FORCE_LOCAL_JAVASCRIPT_EXECUTION"
 
 
 def _container_cmd_for_volume(language: Language, subdir: str) -> list:
@@ -58,7 +64,7 @@ def _container_cmd_for_volume(language: Language, subdir: str) -> list:
         Language.JAVASCRIPT: ["node", f"{w}/code.js"],
         Language.JAVA: ["sh", "-c", f"cd {w} && javac -d . Main.java && java Main"],
         Language.CPP: ["sh", "-c", f"cd {w} && g++ -std=c++17 -o out code.cpp && ./out"],
-        Language.C: ["sh", "-c", f"cd {w} && gcc -o out code.c && ./out"],
+        Language.C: ["sh", "-c", f"cd {w} && gcc -o out code.c -lm && ./out"],
         Language.GO: [
             "sh",
             "-c",
@@ -72,6 +78,7 @@ def _container_cmd_for_volume(language: Language, subdir: str) -> list:
 # Default limits: 2s timeout, 256MB (production-ready; override via env)
 EXECUTION_TIMEOUT_SEC = int(os.environ.get("EXECUTION_TIMEOUT_SEC", "2"))
 CONTAINER_MEMORY_MB = int(os.environ.get("CONTAINER_MEMORY_MB", "256"))
+CONTAINER_CPUS = os.environ.get("CONTAINER_CPUS", "1")
 CONTAINER_PIDS_LIMIT = int(os.environ.get("CONTAINER_PIDS_LIMIT", "256"))
 GO_EXECUTION_TIMEOUT_SEC = int(os.environ.get("GO_EXECUTION_TIMEOUT_SEC", "4"))
 GO_WARMUP_TIMEOUT_SEC = int(os.environ.get("GO_WARMUP_TIMEOUT_SEC", "20"))
@@ -86,6 +93,23 @@ def _ensure_dir(path: str, mode: int = 0o777) -> None:
         os.chmod(path, mode)
     except Exception:
         pass
+
+
+def _default_host_base_dir() -> str:
+    """Host directory under which per-run workspaces are created (bind-mounted into runner containers).
+
+    On macOS the system temp dir (/var/folders/...) is not shared with the Docker VM by
+    Colima/Rancher (only $HOME is), so the container would see an empty /workspace.
+    Use a directory under $HOME there; elsewhere the system temp dir is fine.
+    """
+    if sys.platform == "darwin":
+        base = os.path.join(os.path.expanduser("~"), ".cache", "ifelse")
+        try:
+            _ensure_dir(base, 0o755)
+            return base
+        except Exception:
+            pass
+    return tempfile.gettempdir()
 
 
 def _is_dir_empty(path: str) -> bool:
@@ -108,17 +132,36 @@ def _timeout_for_language(language: Language, base_timeout: int, go_cache_dir: s
     return timeout
 
 
+# Availability probes shell out to the docker CLI; a submission runs once per test case, so cache
+# the answers briefly instead of re-probing for every case.
+_PROBE_TTL_SEC = float(os.environ.get("DOCKER_PROBE_TTL_SEC", "30"))
+_probe_cache: dict = {}
+
+
+def _cached_probe(key: str, probe) -> bool:
+    now = time.monotonic()
+    hit = _probe_cache.get(key)
+    if hit is not None and now - hit[0] < _PROBE_TTL_SEC:
+        return hit[1]
+    value = bool(probe())
+    _probe_cache[key] = (now, value)
+    return value
+
+
 def _docker_available() -> bool:
     """Check if Docker is available (socket or DOCKER_HOST)."""
-    try:
-        r = subprocess.run(
-            ["docker", "info"],
-            capture_output=True,
-            timeout=5,
-        )
-        return r.returncode == 0
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return False
+    def _probe() -> bool:
+        try:
+            r = subprocess.run(
+                ["docker", "info"],
+                capture_output=True,
+                timeout=5,
+            )
+            return r.returncode == 0
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            return False
+
+    return _cached_probe("docker", _probe)
 
 
 def _local_python_available() -> bool:
@@ -159,6 +202,122 @@ def _local_node_available() -> bool:
         return False
 
 
+# ---------------------------------------------------------------------------------------------
+# Resource caps. User code is untrusted: an infinite allocation or print loop must not be able to
+# take the host down. Every execution (container or local fallback) is bounded in memory, CPU time,
+# output size and concurrency.
+# ---------------------------------------------------------------------------------------------
+LOCAL_MEMORY_MB = int(os.environ.get("LOCAL_EXEC_MEMORY_MB", str(CONTAINER_MEMORY_MB)))
+MAX_OUTPUT_BYTES = int(os.environ.get("EXEC_MAX_OUTPUT_BYTES", str(1024 * 1024)))  # per stream
+MAX_CONCURRENT_EXECUTIONS = max(1, int(os.environ.get("MAX_CONCURRENT_EXECUTIONS", "4")))
+_execution_slots = threading.BoundedSemaphore(MAX_CONCURRENT_EXECUTIONS)
+
+
+def _rss_mb_of_group(pgid: int) -> float:
+    """Total resident memory (MB) of a process group; 0 when it is gone or cannot be read."""
+    try:
+        r = subprocess.run(["ps", "-o", "rss=", "-g", str(pgid)], capture_output=True, text=True, timeout=2)
+        return sum(int(x) for x in r.stdout.split() if x.isdigit()) / 1024.0
+    except Exception:
+        return 0.0
+
+
+def _kill_group(pgid: int) -> None:
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except Exception:
+        pass
+
+
+def _read_capped(path: str) -> str:
+    try:
+        with open(path, "rb") as f:
+            data = f.read(MAX_OUTPUT_BYTES + 1)
+    except Exception:
+        return ""
+    text = data[:MAX_OUTPUT_BYTES].decode("utf-8", errors="replace")
+    if len(data) > MAX_OUTPUT_BYTES:
+        text += "\n...[output truncated]"
+    return text
+
+
+def _run_capped(
+    cmd: list,
+    input_data: str,
+    timeout_sec: float,
+    scratch_dir: str,
+    cwd: Optional[str] = None,
+    memory_mb: Optional[int] = None,
+    env: Optional[dict] = None,
+) -> Tuple[str, str, int]:
+    """Run cmd with stdin=input_data under hard caps. Returns (stdout, stderr, exit_code).
+
+    - output goes to files limited by RLIMIT_FSIZE, so a print loop cannot fill RAM or disk
+    - RLIMIT_CPU makes the process die on its own even if this server is killed mid-run (no orphans)
+    - the process runs in its own group; on timeout or memory overrun the whole group is killed
+    - memory_mb (local runs only; containers use docker --memory): RSS of the group is polled and
+      enforced, because RLIMIT_AS is not enforced on macOS
+    Raises subprocess.TimeoutExpired on timeout. exit_code -9 with "Memory Limit Exceeded" on overrun.
+    """
+    out_path = os.path.join(scratch_dir, ".stdout")
+    err_path = os.path.join(scratch_dir, ".stderr")
+    in_path = os.path.join(scratch_dir, ".stdin")
+    with open(in_path, "w") as f:
+        f.write(input_data or "")
+    cpu_limit = int(timeout_sec) + 3
+
+    def _limits() -> None:  # runs in the child before exec
+        for res, val in (
+            (resource.RLIMIT_CPU, cpu_limit),
+            (resource.RLIMIT_FSIZE, max(MAX_OUTPUT_BYTES * 4, 64 * 1024 * 1024)),
+            (resource.RLIMIT_CORE, 0),
+        ):
+            try:
+                resource.setrlimit(res, (val, val))
+            except Exception:
+                pass
+
+    memory_exceeded = False
+    with open(in_path, "rb") as fin, open(out_path, "wb") as fout, open(err_path, "wb") as ferr:
+        proc = subprocess.Popen(
+            cmd, stdin=fin, stdout=fout, stderr=ferr, cwd=cwd, env=env,
+            start_new_session=True, preexec_fn=_limits,
+        )
+        deadline = time.monotonic() + timeout_sec
+        try:
+            while True:
+                try:
+                    proc.wait(timeout=0.1)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                if time.monotonic() >= deadline:
+                    _kill_group(proc.pid)
+                    proc.wait(timeout=5)
+                    raise subprocess.TimeoutExpired(cmd, timeout_sec)
+                if memory_mb and _rss_mb_of_group(proc.pid) > memory_mb:
+                    memory_exceeded = True
+                    _kill_group(proc.pid)
+                    proc.wait(timeout=5)
+                    break
+        finally:
+            _kill_group(proc.pid)  # reap any stragglers the program forked
+    stdout, stderr = _read_capped(out_path), _read_capped(err_path)
+    if memory_exceeded:
+        return stdout, f"Memory Limit Exceeded (limit {memory_mb} MB)", -9
+    return stdout, stderr, proc.returncode
+
+
+def _local_exec_env() -> dict:
+    """Minimal environment for locally executed user code: never hand it the server's secrets
+    (JWT/API keys live in os.environ), and keep output plain (no ANSI colors)."""
+    keep = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "VOLTA_HOME", "PYENV_ROOT")
+    env = {k: os.environ[k] for k in keep if k in os.environ}
+    env["NO_COLOR"] = "1"
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return env
+
+
 def _run_local_python(
     code: str,
     input_data: str,
@@ -171,15 +330,8 @@ def _run_local_python(
     try:
         with open(code_path, "w") as f:
             f.write(code)
-        proc = subprocess.run(
-            [python_bin, code_path],
-            input=input_data,
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-            cwd=work_dir,
-        )
-        return proc.stdout or "", proc.stderr or "", proc.returncode
+        with _execution_slots:
+            return _run_capped([python_bin, code_path], input_data, timeout_sec, work_dir, cwd=work_dir, memory_mb=LOCAL_MEMORY_MB, env=_local_exec_env())
     except subprocess.TimeoutExpired:
         return "", "Time Limit Exceeded", -1
     finally:
@@ -200,15 +352,12 @@ def _run_local_javascript(
     try:
         with open(code_path, "w") as f:
             f.write(code)
-        proc = subprocess.run(
-            ["node", code_path],
-            input=input_data,
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-            cwd=work_dir,
-        )
-        return proc.stdout or "", proc.stderr or "", proc.returncode
+        heap_mb = max(64, LOCAL_MEMORY_MB - 64)
+        with _execution_slots:
+            return _run_capped(
+                ["node", f"--max-old-space-size={heap_mb}", code_path],
+                input_data, timeout_sec, work_dir, cwd=work_dir, memory_mb=LOCAL_MEMORY_MB, env=_local_exec_env(),
+            )
     except subprocess.TimeoutExpired:
         return "", "Time Limit Exceeded", -1
     finally:
@@ -216,6 +365,11 @@ def _run_local_javascript(
             shutil.rmtree(work_dir, ignore_errors=True)
         except Exception:
             pass
+
+
+def _local_execution_allowed() -> bool:
+    """The unsandboxed local fallback is a development convenience; APP_ENV=production turns it off."""
+    return os.environ.get("APP_ENV", "development").strip().lower() not in ("production", "prod")
 
 
 def run_in_docker(
@@ -238,13 +392,28 @@ def run_in_docker(
     if (
         language == Language.PYTHON
         and str(os.environ.get(FORCE_LOCAL_PYTHON_EXECUTION_ENV, "")).strip() == "1"
+        and _local_execution_allowed()
         and _local_python_available()
     ):
         logger.info("Running Python via forced local execution")
         return _run_local_python(code, input_data, timeout_sec)
+    if (
+        language == Language.JAVASCRIPT
+        and str(os.environ.get(FORCE_LOCAL_JAVASCRIPT_EXECUTION_ENV, "")).strip() == "1"
+        and _local_execution_allowed()
+        and _local_node_available()
+    ):
+        logger.info("Running JavaScript via forced local execution")
+        return _run_local_javascript(code, input_data, timeout_sec)
 
     # Use local fallback when Docker image is missing but host has python3/node (dev only)
     use_docker = _docker_available() and _image_available(image)
+    if not use_docker and not _local_execution_allowed():
+        # Never run untrusted code on the server itself in production: no sandbox, no isolation.
+        raise RuntimeError(
+            "Code execution is not available: the Docker runner images are required in production. "
+            "Ensure Docker is running and the runner images are built (./scripts/build-runners.sh)."
+        )
     if not use_docker:
         if language == Language.PYTHON and _local_python_available():
             logger.info("Running Python via local fallback (Docker/image not available)")
@@ -260,8 +429,9 @@ def run_in_docker(
         )
 
     source_file = RUNNER_SOURCE_FILES[language]
-    base_dir = os.environ.get(RUNNER_WORKSPACE_ENV) or tempfile.gettempdir()
+    base_dir = os.environ.get(RUNNER_WORKSPACE_ENV) or _default_host_base_dir()
     work_dir = tempfile.mkdtemp(prefix="ifelse_run_", dir=base_dir)
+    container_name = f"ifelse-run-{uuid.uuid4().hex[:16]}"
     code_path = os.path.join(work_dir, source_file)
     use_shared_volume = bool(os.environ.get(RUNNER_VOLUME_ENV))
     subdir = os.path.basename(work_dir)
@@ -271,7 +441,8 @@ def run_in_docker(
         with open(code_path, "w") as f:
             f.write(code)
         try:
-            os.chmod(work_dir, 0o755)
+            # Runner (uid 10000) writes build artifacts (class files, binaries) into /workspace
+            os.chmod(work_dir, 0o777)
             os.chmod(code_path, 0o644)
         except Exception:
             pass
@@ -281,14 +452,21 @@ def run_in_docker(
             volume_name = os.environ.get(RUNNER_VOLUME_ENV)
             mount_arg = f"{volume_name}:/workspace"
             run_cmd = _container_cmd_for_volume(language, subdir)
+            if language == Language.GO:
+                # The volume root belongs to the backend's user; the runner (uid 10000) cannot create the
+                # shared build cache there itself. An empty cache also earns the longer first-compile timeout.
+                go_cache_dir = os.path.join(base_dir, ".go-cache")
+                _ensure_dir(go_cache_dir, 0o777)
             # Java/C++/C/C# use ENTRYPOINT scripts; override with sh so our -c "cd ..." runs
             entrypoint_langs = (Language.JAVA, Language.CPP, Language.C, Language.CSHARP)
             cmd = [
-                "docker", "run", "--rm",
+                "docker", "run", "--rm", "--name", container_name,
                 "-v", mount_arg,
                 "-i",
                 "--network=none",
                 f"--memory={CONTAINER_MEMORY_MB}m",
+                f"--memory-swap={CONTAINER_MEMORY_MB}m",  # no swap on top of the memory cap
+                f"--cpus={CONTAINER_CPUS}",
                 f"--pids-limit={CONTAINER_PIDS_LIMIT}",
                 "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                 "--security-opt=no-new-privileges",
@@ -306,11 +484,13 @@ def run_in_docker(
                 # Go uses temporary executable artifacts while running `go run`.
                 tmpfs_opt = "/tmp:rw,exec,nosuid,size=64m"
             cmd = [
-                "docker", "run", "--rm",
+                "docker", "run", "--rm", "--name", container_name,
                 "-v", f"{work_dir}:/workspace",
                 "-i",
                 "--network=none",
                 f"--memory={CONTAINER_MEMORY_MB}m",
+                f"--memory-swap={CONTAINER_MEMORY_MB}m",  # no swap on top of the memory cap
+                f"--cpus={CONTAINER_CPUS}",
                 f"--pids-limit={CONTAINER_PIDS_LIMIT}",
                 "--tmpfs", tmpfs_opt,
                 "--security-opt=no-new-privileges",
@@ -319,7 +499,7 @@ def run_in_docker(
             if language != Language.CSHARP:
                 cmd += ["--read-only"]  # root fs read-only; /workspace is mounted writable
             if language == Language.GO:
-                go_cache_dir = os.environ.get(GO_RUNNER_CACHE_DIR_ENV) or os.path.join(tempfile.gettempdir(), "ifelse_go_cache")
+                go_cache_dir = os.environ.get(GO_RUNNER_CACHE_DIR_ENV) or os.path.join(_default_host_base_dir(), "ifelse_go_cache")
                 _ensure_dir(go_cache_dir, 0o777)
                 cmd += [
                     "-v", f"{go_cache_dir}:/gocache",
@@ -336,42 +516,37 @@ def run_in_docker(
             "Running container language=%s image=%s timeout=%ds",
             language.value, image, effective_timeout,
         )
-        proc = subprocess.run(
-            cmd,
-            input=input_data,
-            capture_output=True,
-            text=True,
-            timeout=effective_timeout + 2,  # small buffer over expected runtime
-            cwd=None,
-        )
-        stdout = proc.stdout or ""
-        stderr = proc.stderr or ""
+        # Capture files live outside the bind-mounted workspace so user code cannot touch them.
+        capture_dir = tempfile.mkdtemp(prefix="ifelse_cap_")
+        try:
+            with _execution_slots:
+                stdout, stderr, returncode = _run_capped(
+                    cmd, input_data, effective_timeout + 2, capture_dir,  # small buffer over expected runtime
+                )
+        finally:
+            shutil.rmtree(capture_dir, ignore_errors=True)
+            # The docker CLI being killed does not stop the container; make sure it is gone.
+            subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, timeout=10)
+        if returncode == 137:
+            stderr = f"Memory Limit Exceeded (limit {CONTAINER_MEMORY_MB} MB)"
         if language == Language.CSHARP and stdout:
+            had_trailing_newline = stdout.endswith("\n")
             lines = stdout.splitlines()
             lines = [line for line in lines if line.strip() != CSHARP_WORKLOAD_NOTICE]
             if lines:
                 stdout = "\n".join(lines)
-                if proc.stdout.endswith("\n"):
+                if had_trailing_newline:
                     stdout += "\n"
             else:
                 stdout = ""
         logger.info(
             "Container finished language=%s exit_code=%s",
-            language.value, proc.returncode,
+            language.value, returncode,
         )
-        return stdout, stderr, proc.returncode
+        return stdout, stderr, returncode
     except subprocess.TimeoutExpired as e:
         logger.warning("Container timeout language=%s", language.value)
-        # Try to kill any leftover container (best-effort)
-        try:
-            subprocess.run(
-                ["docker", "kill", "--signal=KILL", e.cmd[2] if len(e.cmd) > 2 else ""],
-                capture_output=True,
-                timeout=2,
-            )
-        except Exception:
-            pass
-        return "", "Time Limit Exceeded", -1
+        return "", "Time Limit Exceeded", -1  # container already removed in the finally above
     except Exception as e:
         logger.exception("Docker run failed language=%s", language.value)
         raise
@@ -384,15 +559,18 @@ def run_in_docker(
 
 def _image_available(image: str) -> bool:
     """Check if a Docker image exists locally."""
-    try:
-        r = subprocess.run(
-            ["docker", "image", "inspect", image],
-            capture_output=True,
-            timeout=5,
-        )
-        return r.returncode == 0
-    except Exception:
-        return False
+    def _probe() -> bool:
+        try:
+            r = subprocess.run(
+                ["docker", "image", "inspect", image],
+                capture_output=True,
+                timeout=5,
+            )
+            return r.returncode == 0
+        except Exception:
+            return False
+
+    return _cached_probe(f"image:{image}", _probe)
 
 
 def get_runner_images_status() -> dict:

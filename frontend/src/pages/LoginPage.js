@@ -11,6 +11,10 @@ import { toast } from 'sonner';
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
 const DEMO_EMAIL = 'demo@ifelse.com';
 const DEMO_PASSWORD = 'demo123';
+// Shared demo login: always offered in development; a production build must opt in with
+// REACT_APP_SHOW_DEMO_LOGIN=true (and the backend with ENABLE_DEMO_ACCOUNT=true).
+const SHOW_DEMO_LOGIN =
+  process.env.NODE_ENV !== 'production' || process.env.REACT_APP_SHOW_DEMO_LOGIN === 'true';
 
 function getLoginErrorMessage(error, defaultMsg) {
   if (!error) return defaultMsg;
@@ -135,16 +139,18 @@ const LoginPage = () => {
             >
               {loading ? 'Logging in...' : 'Login'}
             </Button>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full border-border/50"
-              disabled={loading}
-              onClick={handleDemoLogin}
-              data-testid="demo-login-btn"
-            >
-              Try demo (demo@ifelse.com)
-            </Button>
+            {SHOW_DEMO_LOGIN && (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full border-border/50"
+                disabled={loading}
+                onClick={handleDemoLogin}
+                data-testid="demo-login-btn"
+              >
+                Try demo (demo@ifelse.com)
+              </Button>
+            )}
             {GOOGLE_CLIENT_ID && (
               <>
                 <div className="relative my-4">

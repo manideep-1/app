@@ -169,6 +169,14 @@ Frontend (`.env` in `frontend/`). For local dev, frontend uses `http://localhost
 REACT_APP_BACKEND_URL=http://localhost:8000
 ```
 
+### Backend API failing?
+
+If every API call fails or the backend won’t start:
+
+1. **Ensure `backend/.env` exists** – Copy from `backend/.env.example` and set at least `MONGO_URL` and `DB_NAME`.
+2. **Start MongoDB** – e.g. `mongod`, or `docker run -d -p 27017:27017 mongo`, or `brew services start mongodb-community`.
+3. **Check health** – Open `http://127.0.0.1:8000/api/health`. A 503 with "Database not configured" or "MongoDB unreachable" means fix `.env` or start MongoDB. See [docs/backend-setup.md](docs/backend-setup.md) for details.
+
 **Note:** The backend fails fast at startup if `MONGO_URL` or `DB_NAME` are missing.
 
 ---
@@ -226,6 +234,8 @@ Content-Type: application/json
 ---
 
 ## 👥 Test Accounts
+
+Local development only. With `APP_ENV=production` the default admin is not created (see `docs/hosting.md`).
 
 ```
 Admin Account:

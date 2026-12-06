@@ -100,47 +100,9 @@ def ensure_min_hidden_test_cases(test_cases, min_hidden=MIN_HIDDEN_TEST_CASES):
     return current
 
 
-async def seed_database():
-    print("Starting database seeding...")
-    
-    # Create admin user
-    admin_user = UserInDB(
-        email="admin@ifelse.com",
-        username="admin",
-        full_name="Admin User",
-        role="admin",
-        hashed_password=get_password_hash("admin123")
-    )
-    
-    existing_admin = await db.users.find_one({"email": admin_user.email})
-    if not existing_admin:
-        user_dict = admin_user.model_dump()
-        user_dict['created_at'] = user_dict['created_at'].isoformat()
-        await db.users.insert_one(user_dict)
-        print(f"✓ Created admin user: {admin_user.email}")
-    else:
-        admin_user.id = existing_admin['id']
-        print(f"✓ Admin user already exists: {admin_user.email}")
-    
-    # Create demo user
-    demo_user = UserInDB(
-        email="demo@ifelse.com",
-        username="demo",
-        full_name="Demo User",
-        hashed_password=get_password_hash("demo123")
-    )
-    
-    existing_demo = await db.users.find_one({"email": demo_user.email})
-    if not existing_demo:
-        user_dict = demo_user.model_dump()
-        user_dict['created_at'] = user_dict['created_at'].isoformat()
-        await db.users.insert_one(user_dict)
-        print(f"✓ Created demo user: {demo_user.email}")
-    else:
-        print(f"✓ Demo user already exists: {demo_user.email}")
-    
-    # Sample problems
-    problems = [
+def get_base_problems():
+    """Hand-written base problems (curated test cases)."""
+    return [
         {
             "title": "Two Sum",
             "description": """Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
@@ -326,9 +288,55 @@ Constraints:
             "hints": ["Think about whether to extend the current subarray or start a new one at each position.", "You only need one pass; track the best sum ending at the current index and the global best."]
         }
     ]
+
+
+def get_all_seed_problems():
+    """Every seed problem (base + curated top-100) with its curated test cases, before any DB-side generation."""
+    return get_base_problems() + get_additional_problems()
+
+
+async def seed_database():
+    print("Starting database seeding...")
     
-    # Add curated problems (extends base set to 100+)
-    problems.extend(get_additional_problems())
+    # Create admin user
+    admin_user = UserInDB(
+        email="admin@ifelse.com",
+        username="admin",
+        full_name="Admin User",
+        role="admin",
+        hashed_password=get_password_hash("admin123")
+    )
+    
+    existing_admin = await db.users.find_one({"email": admin_user.email})
+    if not existing_admin:
+        user_dict = admin_user.model_dump()
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        await db.users.insert_one(user_dict)
+        print(f"✓ Created admin user: {admin_user.email}")
+    else:
+        admin_user.id = existing_admin['id']
+        print(f"✓ Admin user already exists: {admin_user.email}")
+    
+    # Create demo user
+    demo_user = UserInDB(
+        email="demo@ifelse.com",
+        username="demo",
+        full_name="Demo User",
+        hashed_password=get_password_hash("demo123")
+    )
+    
+    existing_demo = await db.users.find_one({"email": demo_user.email})
+    if not existing_demo:
+        user_dict = demo_user.model_dump()
+        user_dict['created_at'] = user_dict['created_at'].isoformat()
+        await db.users.insert_one(user_dict)
+        print(f"✓ Created demo user: {demo_user.email}")
+    else:
+        print(f"✓ Demo user already exists: {demo_user.email}")
+    
+    # Base problems + curated problems (extends base set to 100+)
+    problems = get_all_seed_problems()
+    
     
     # Ensure every problem has distinct test cases and min visible/hidden counts
     for problem_data in problems:

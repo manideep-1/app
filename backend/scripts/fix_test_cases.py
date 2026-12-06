@@ -2,7 +2,14 @@
 """
 Fix test case counts: ensure every problem has at least 2 visible and 20 hidden test cases.
 Uses official solution (Python) to generate expected_output for new inputs where possible.
-Run from backend: python scripts/fix_test_cases.py [--dry-run]
+Run from backend: python scripts/fix_test_cases.py [--dry-run] [--prune]
+
+Trust model for generated cases (curated seed cases are always kept as-is):
+  - input must be non-empty and the output must not be a language-runtime artifact (None, -inf, NaN, ...)
+  - every official solution we can run (all Python approaches + the JavaScript solution, through the same
+    driver path the API uses) must produce the same output. Inputs on which the official solutions disagree
+    are almost always inputs the problem's constraints do not allow.
+--prune re-checks every already-stored generated case against the same rules and drops the ones that fail.
 """
 import asyncio
 import argparse
@@ -20,6 +27,7 @@ if os.environ.get("EXECUTION_TIMEOUT_SEC", "").strip() in ("", "2"):
     os.environ["EXECUTION_TIMEOUT_SEC"] = "2"
 # Batch generation uses Python only; local execution is much faster than container startup.
 os.environ.setdefault("FORCE_LOCAL_PYTHON_EXECUTION", "1")
+os.environ.setdefault("FORCE_LOCAL_JAVASCRIPT_EXECUTION", "1")
 
 from motor.motor_asyncio import AsyncIOMotorClient
 
@@ -33,9 +41,11 @@ from test_case_validation import (
 from test_case_generator import (
     candidate_inputs_from_existing,
     build_full_code_python,
-    run_solution_for_input,
+    is_plausible_generated_case,
 )
-from code_executor import CodeExecutor
+from docker_executor import run_in_docker
+from models import Language
+from output_compare import compare_outputs
 from signature_contract import align_solution_code_to_metadata
 
 
@@ -102,6 +112,126 @@ def _fallback_candidate_inputs(max_candidates: int = 120):
     return uniq
 
 
+def _run_once(full_code: str, language: str, input_str: str, timeout_sec: int = 4):
+    """Run one input; return stripped stdout, or None on error/timeout."""
+    try:
+        stdout, stderr, code = run_in_docker(full_code, input_str, Language(language), timeout_sec=timeout_sec)
+    except Exception:
+        return None
+    if code != 0:
+        return None
+    return (stdout or "").strip()
+
+
+def _curated_cases_by_title() -> dict:
+    """title -> {(input, expected_output): is_hidden} for cases that come from the hand-written seed data."""
+    from seed_db import get_all_seed_problems
+    out = {}
+    for prob in get_all_seed_problems():
+        keys = out.setdefault(prob["title"], {})
+        for tc in _tc_list(prob.get("test_cases") or []):
+            keys.setdefault((tc["input"].strip(), tc["expected_output"].strip()), tc["is_hidden"])
+    return out
+
+
+def _build_verifiers(problem_doc: dict, approaches, curated_keys) -> list:
+    """Independent official solutions used to cross-check generated cases: [(label, language, full_code)].
+
+    Built through the API's own run path (server.build_full_code). A verifier is only used when it passes
+    every curated case of the problem, so a broken solution/driver cannot veto good cases.
+    """
+    import logging
+    import server  # noqa: WPS433 (script-time import; reuses the API's driver assembly)
+    logging.getLogger().setLevel(logging.WARNING)
+
+    doc = dict(problem_doc)
+    try:
+        server._ensure_problem_execution_metadata(doc)
+    except Exception:
+        pass
+    candidates = []
+    for idx, approach in enumerate(approaches or []):
+        if not isinstance(approach, dict):
+            continue
+        code = (approach.get("code_python") or "").strip()
+        if code:
+            candidates.append((f"python:{approach.get('title') or idx}", "python", code))
+    for idx, approach in enumerate(approaches or []):
+        if isinstance(approach, dict) and (approach.get("code_javascript") or "").strip():
+            candidates.append((f"javascript:{approach.get('title') or idx}", "javascript", approach["code_javascript"].strip()))
+            break
+    verifiers = []
+    for label, lang, code in candidates:
+        try:
+            full = server.build_full_code(doc, code, lang)
+        except Exception:
+            continue
+        ok = True
+        for inp, exp in curated_keys:
+            got = _run_once(full, lang, inp)
+            if got is None or not compare_outputs(got, exp)[0]:
+                ok = False
+                break
+        if ok:
+            verifiers.append((label, lang, full))
+    return verifiers
+
+
+def _curated_shape(curated_keys) -> dict:
+    """Input shape learned from curated cases: line-count range and, per line, whether it is always one integer."""
+    inputs = [k[0] for k in curated_keys if k[0].strip()]
+    if not inputs:
+        return {}
+    line_sets = [inp.split("\n") for inp in inputs]
+    counts = {len(ls) for ls in line_sets}
+    shape = {"min_lines": min(counts), "max_lines": max(counts), "scalar_min": {}}
+    if len(counts) == 1:
+        for idx in range(next(iter(counts))):
+            vals = []
+            for ls in line_sets:
+                toks = ls[idx].split()
+                try:
+                    vals.append(int(toks[0]) if len(toks) == 1 else None)
+                except ValueError:
+                    vals.append(None)
+            if all(v is not None for v in vals):
+                # Values below 1 are only allowed if the curated data itself goes that low.
+                shape["scalar_min"][idx] = min(1, min(vals))
+    return shape
+
+
+def _matches_shape(shape: dict, input_str: str) -> bool:
+    if not shape:
+        return True
+    lines = input_str.strip().split("\n")
+    if not (shape["min_lines"] <= len(lines) <= shape["max_lines"]):
+        return False
+    for idx, low in shape["scalar_min"].items():
+        if idx >= len(lines):
+            return False
+        toks = lines[idx].split()
+        if len(toks) != 1:
+            return False
+        try:
+            if int(toks[0]) < low:
+                return False
+        except ValueError:
+            return False
+    return True
+
+
+def _verified_by_all(verifiers: list, input_str: str, expected: str, shape: dict = None) -> bool:
+    if not is_plausible_generated_case(input_str, expected):
+        return False
+    if not _matches_shape(shape or {}, input_str):
+        return False
+    for _label, lang, full in verifiers:
+        got = _run_once(full, lang, input_str)
+        if got is None or not compare_outputs(got, expected)[0]:
+            return False
+    return True
+
+
 def _resolve_function_metadata_for_problem(title: str, problem_doc: dict, approaches):
     """Best-effort metadata resolution so solution code can be signature-aligned."""
     try:
@@ -138,6 +268,7 @@ async def run_fix(
     limit: int = 0,
     worker_index: int = 0,
     worker_count: int = 1,
+    prune: bool = False,
 ):
     """For each problem with insufficient test cases, try to add hidden (and visible if needed) by running solution.
     limit: max number of problems to update (0 = no limit)."""
@@ -147,11 +278,9 @@ async def run_fix(
         print("seed_solutions not available; cannot fetch solution code.")
         return
 
-    executor = CodeExecutor()
-    problems = await db.problems.find(
-        {},
-        {"_id": 0, "id": 1, "title": 1, "test_cases": 1, "driver_code_python": 1, "tags": 1},
-    ).to_list(None)
+    problems = await db.problems.find({}, {"_id": 0}).to_list(None)
+    curated_by_title = _curated_cases_by_title()
+    pruned_total = 0
 
     fixed = 0
     skipped_no_solution = 0
@@ -162,7 +291,7 @@ async def run_fix(
         tcs = _tc_list(p.get("test_cases") or [])
         vis = sum(1 for t in tcs if not t["is_hidden"])
         hid = sum(1 for t in tcs if t["is_hidden"])
-        if vis < MIN_VISIBLE_TEST_CASES or hid < MIN_HIDDEN_TEST_CASES:
+        if prune or vis < MIN_VISIBLE_TEST_CASES or hid < MIN_HIDDEN_TEST_CASES:
             need_fix.append(p)
     need_fix = sorted(need_fix, key=lambda p: (p.get("title") or ""))
     if worker_count > 1:
@@ -182,7 +311,7 @@ async def run_fix(
         visible_count = sum(1 for t in tcs if not t["is_hidden"])
         hidden_count = sum(1 for t in tcs if t["is_hidden"])
 
-        if visible_count >= MIN_VISIBLE_TEST_CASES and hidden_count >= MIN_HIDDEN_TEST_CASES:
+        if not prune and visible_count >= MIN_VISIBLE_TEST_CASES and hidden_count >= MIN_HIDDEN_TEST_CASES:
             continue
 
         # Prefer signature-aligned solutions; fall back to raw so we can still fix test cases when code exists but other langs are missing
@@ -226,6 +355,34 @@ async def run_fix(
             continue
 
         full_code = build_full_code_python(code_py, driver)
+        curated_keys = curated_by_title.get(title, {})
+        verifiers = _build_verifiers(p, approaches, curated_keys)
+        shape = _curated_shape(curated_keys)
+        pruned_here = 0
+        if prune:
+            kept = []
+            for t in tcs:
+                key = (t["input"].strip(), t["expected_output"].strip())
+                if key in curated_keys or _verified_by_all(verifiers, t["input"], t["expected_output"], shape):
+                    kept.append(t)
+                else:
+                    pruned_here += 1
+            # Restore curated seed cases that are missing from the stored list (e.g. a corrected seed case).
+            kept_inputs = {" ".join(t["input"].split()) for t in kept}
+            restored = 0
+            for (c_in, c_out), c_hidden in curated_keys.items():
+                norm_in = " ".join(c_in.split())
+                if norm_in in kept_inputs:
+                    continue
+                kept_inputs.add(norm_in)
+                kept.append({"input": c_in, "expected_output": c_out, "is_hidden": bool(c_hidden)})
+                restored += 1
+            if pruned_here or restored:
+                tcs = kept
+                pruned_total += pruned_here
+                pruned_here += restored  # counts as a change so the problem is written back
+                visible_count = sum(1 for t in tcs if not t["is_hidden"])
+                hidden_count = sum(1 for t in tcs if t["is_hidden"])
         need_hidden = max(0, MIN_HIDDEN_TEST_CASES - hidden_count)
         need_visible = max(0, MIN_VISIBLE_TEST_CASES - visible_count)
         existing_keys = {(t["input"].strip(), t["expected_output"].strip()) for t in tcs}
@@ -237,7 +394,29 @@ async def run_fix(
 
         new_hidden = []
         need_total_new = need_hidden + need_visible
-        print(f"Processing {title!r}: visible={visible_count}, hidden={hidden_count}, need_new={need_total_new}", flush=True)
+        print(
+            f"Processing {title!r}: visible={visible_count}, hidden={hidden_count}, need_new={need_total_new}, "
+            f"pruned={pruned_here}, verifiers={[v[0] for v in verifiers]}",
+            flush=True,
+        )
+
+        def _try_add(inp: str) -> bool:
+            inp_stripped = inp.strip()
+            norm = " ".join(inp_stripped.split())
+            if not inp_stripped or norm in existing_inputs_norm:
+                return False
+            if not _matches_shape(shape, inp_stripped):
+                return False
+            out = _run_once(full_code, "python", inp, timeout_sec=2)
+            if out is None or (inp_stripped, out) in existing_keys:
+                return False
+            if not _verified_by_all(verifiers, inp_stripped, out, shape):
+                return False
+            existing_keys.add((inp_stripped, out))
+            existing_inputs_norm.add(norm)
+            new_hidden.append({"input": inp_stripped, "expected_output": out, "is_hidden": True})
+            return True
+
         # Request enough candidates across multiple passes until we fill required visible+hidden.
         attempts_without_progress = 0
         while len(new_hidden) < need_total_new and attempts_without_progress < 2:
@@ -253,19 +432,8 @@ async def run_fix(
             for inp in candidates:
                 if len(new_hidden) >= need_total_new:
                     break
-                inp_stripped = inp.strip()
-                norm = " ".join(inp_stripped.split())
-                if norm in existing_inputs_norm:
-                    continue
-                out = run_solution_for_input(full_code, "python", inp, executor)
-                if out is None:
-                    continue
-                if (inp_stripped, out) in existing_keys:
-                    continue
-                existing_keys.add((inp_stripped, out))
-                existing_inputs_norm.add(norm)
-                new_hidden.append({"input": inp_stripped, "expected_output": out, "is_hidden": True})
-                added_this_round += 1
+                if _try_add(inp):
+                    added_this_round += 1
             if added_this_round > 0:
                 attempts_without_progress = 0
                 continue
@@ -273,19 +441,8 @@ async def run_fix(
             for inp in _fallback_candidate_inputs(max_candidates=max(missing * 2, 24)):
                 if len(new_hidden) >= need_total_new:
                     break
-                inp_stripped = inp.strip()
-                norm = " ".join(inp_stripped.split())
-                if norm in existing_inputs_norm:
-                    continue
-                out = run_solution_for_input(full_code, "python", inp, executor)
-                if out is None:
-                    continue
-                if (inp_stripped, out) in existing_keys:
-                    continue
-                existing_keys.add((inp_stripped, out))
-                existing_inputs_norm.add(norm)
-                new_hidden.append({"input": inp_stripped, "expected_output": out, "is_hidden": True})
-                added_this_round += 1
+                if _try_add(inp):
+                    added_this_round += 1
             if added_this_round == 0:
                 attempts_without_progress += 1
             else:
@@ -318,14 +475,14 @@ async def run_fix(
         ok, errs = validate_test_case_requirements(updated)
         if not ok:
             failed += 1
-            # Log why: still short on visible/hidden after adding what we could
+            # Still short after adding every verified case we could find. Keep the progress anyway:
+            # fewer trustworthy cases are better than padding with duplicates or unverified ones.
             vis_after = sum(1 for t in updated if not t.get("is_hidden"))
             hid_after = sum(1 for t in updated if t.get("is_hidden"))
-            print(f"  [FAIL] {title!r}: after update visible={vis_after} hidden={hid_after} (need 2 visible, 20 hidden). {errs}")
-            continue
+            print(f"  [SHORT] {title!r}: visible={vis_after} hidden={hid_after} (target 2 visible, 20 hidden).")
         added_hidden = len(new_hidden)
         added_visible = promoted + take
-        if added_hidden == 0 and added_visible == 0 and promoted == 0:
+        if added_hidden == 0 and added_visible == 0 and promoted == 0 and pruned_here == 0:
             continue
         if dry_run:
             print(f"[DRY-RUN] Would update {title!r}: +{added_hidden} hidden, +{added_visible} visible (promoted {promoted} hidden→visible)")
@@ -336,19 +493,27 @@ async def run_fix(
             set_payload["driver_code_python"] = starters["driver_code_python"]
             if starters.get("starter_code_python"):
                 set_payload["starter_code_python"] = starters["starter_code_python"]
-        await db.problems.update_one(
-            {"title": title},
-            {"$set": set_payload},
-        )
+        try:
+            await db.problems.update_one(
+                {"title": title},
+                {"$set": set_payload},
+            )
+        except Exception as exc:  # one oversized/bad document must not abort the whole run
+            failed += 1
+            print(f"  [ERROR] {title!r}: update failed: {exc}")
+            continue
         print(f"Updated {title!r}: +{added_hidden} hidden, +{added_visible} visible (promoted {promoted} hidden→visible)")
         fixed += 1
 
+    if prune:
+        print(f"Pruned unverifiable generated cases: {pruned_total}")
     print(f"\nFixed: {fixed}, Skipped (no solution): {skipped_no_solution}, Skipped (no driver): {skipped_no_driver}, Failed: {failed}")
 
 
 async def main():
     parser = argparse.ArgumentParser(description="Fix test case counts (min 2 visible, 20 hidden)")
     parser.add_argument("--dry-run", action="store_true", help="Only report what would be updated")
+    parser.add_argument("--prune", action="store_true", help="Re-verify stored generated cases on every problem and drop the ones that fail")
     parser.add_argument("--limit", type=int, default=0, help="Max number of problems to fix (0 = all)")
     parser.add_argument("--worker-index", type=int, default=0, help="0-based worker index for sharded parallel runs")
     parser.add_argument("--worker-count", type=int, default=1, help="Total worker shards for parallel runs")
@@ -371,6 +536,7 @@ async def main():
         limit=args.limit,
         worker_index=worker_index,
         worker_count=worker_count,
+        prune=args.prune,
     )
     client.close()
 
