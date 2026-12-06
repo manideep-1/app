@@ -60,8 +60,11 @@ class CodeExecutor:
         language: Language,
         test_cases: List[TestCase],
         visible_only: bool = False,
+        checker=None,
     ) -> Dict[str, Any]:
-        """Execute code against test cases. All execution runs in Docker."""
+        """Execute code against test cases. All execution runs in Docker.
+        `checker(input, got, expected) -> bool` (see answer_checkers.py) is consulted only when the
+        plain comparison fails, for problems with more than one correct answer."""
         if visible_only:
             test_cases = [tc for tc in test_cases if not tc.is_hidden]
         results = []
@@ -100,6 +103,11 @@ class CodeExecutor:
                 else:
                     expected_clean = (test_case.expected_output or "").strip()
                     is_correct, _ = compare_outputs(output_clean, expected_clean)
+                    if not is_correct and checker is not None:
+                        try:
+                            is_correct = bool(checker(test_case.input or "", output_clean, expected_clean))
+                        except Exception:
+                            is_correct = False
                     if is_correct:
                         passed += 1
 

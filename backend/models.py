@@ -215,6 +215,8 @@ class Problem(ProblemBase):
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     test_cases: List[TestCase]
+    # Languages offered for this problem (verified against the judge); empty = no restriction known.
+    available_languages: List[str] = []
     starter_code_python: str = ""
     starter_code_javascript: str = ""
     starter_code_java: str = ""

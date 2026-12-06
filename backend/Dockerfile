@@ -7,7 +7,12 @@ WORKDIR /app
 # Docker CLI only: backend runs code via `docker run` against runner images (no host runtimes)
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
     && DOCKER_VER=24.0.7 \
-    && curl -fsSL "https://download.docker.com/linux/static/stable/x86_64/docker-${DOCKER_VER}.tgz" | tar xzf - -C /tmp \
+    && case "$(uname -m)" in \
+         x86_64|amd64) DOCKER_ARCH=x86_64 ;; \
+         aarch64|arm64) DOCKER_ARCH=aarch64 ;; \
+         *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;; \
+       esac \
+    && curl -fsSL "https://download.docker.com/linux/static/stable/${DOCKER_ARCH}/docker-${DOCKER_VER}.tgz" | tar xzf - -C /tmp \
     && mv /tmp/docker/docker /usr/local/bin/docker \
     && rm -rf /tmp/docker \
     && docker --version \

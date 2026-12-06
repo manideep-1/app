@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/utils/api';
@@ -147,6 +147,11 @@ const ProblemSolvePage = () => {
     } catch (_) { /* ignore */ }
   }, []);
 
+  // The problem must not be refetched when the language changes: a refetch restores the saved
+  // draft (and its language), which would undo the user's language switch.
+  const languageRef = useRef(language);
+  useEffect(() => { languageRef.current = language; }, [language]);
+
   const fetchProblem = useCallback(async () => {
     try {
       setHintsRevealedCount(0);
@@ -171,9 +176,20 @@ const ProblemSolvePage = () => {
         csharp: hasMetadata ? (p.starter_code_csharp || '') : (replaceSolveWithFnName(p.starter_code_csharp, fnName) || `public class Solution {\n    public int[] ${fnName}(int[] nums) { return new int[0]; }\n}`),
         typescript: hasMetadata ? (p.starter_code_typescript || '') : (replaceSolveWithFnName(p.starter_code_typescript, fnName) || `function ${fnName}(nums: number[]): number[] {\n    return [];\n}`),
       };
-      const draft = loadDraft(problemId);
+      let draft = loadDraft(problemId);
+      // Python/JavaScript/TypeScript starters used to receive the raw input text as a single
+      // `data` argument. A saved draft still written that way no longer matches the judge, so it
+      // is dropped in favour of the current typed starter.
+      if (draft && draft.code && ['python', 'javascript', 'typescript'].includes(draft.language)) {
+        const legacyHeader = /(?:def|function)\s+\w+\s*\(\s*data\s*\)/;
+        const currentStarter = starters[draft.language] || '';
+        if (legacyHeader.test(draft.code) && !legacyHeader.test(currentStarter)) {
+          try { localStorage.removeItem(DRAFT_KEY(problemId)); } catch (_) { /* ignore */ }
+          draft = null;
+        }
+      }
       if (draft && draft.code) {
-        setLanguage(draft.language || language);
+        setLanguage(draft.language || languageRef.current);
         setCode(draft.code);
         const tabs = Array.isArray(draft.solutionTabs) && draft.solutionTabs.length > 0
           ? draft.solutionTabs.map((t, i) => ({ id: t.id || i + 1, name: t.name || `Solution ${i + 1}`, code: t.code ?? '' }))
@@ -181,7 +197,7 @@ const ProblemSolvePage = () => {
         setSolutionTabs(tabs);
         setActiveSolutionIndex(0);
       } else {
-        const starter = starters[language] || starters.java || starters.python;
+        const starter = starters[languageRef.current] || starters.java || starters.python;
         setCode(starter);
         setSolutionTabs([{ id: 1, name: 'Solution 1', code: starter }]);
         setActiveSolutionIndex(0);
@@ -192,7 +208,7 @@ const ProblemSolvePage = () => {
     } finally {
       setLoading(false);
     }
-  }, [problemId, navigate, language, loadDraft]);
+  }, [problemId, navigate, loadDraft]);
 
   const fetchSubmissions = useCallback(async () => {
     if (!problemId) return;
@@ -230,15 +246,30 @@ const ProblemSolvePage = () => {
 
   // Show all supported languages so user can write in any of them; Run will show a message if runtime is unavailable.
   const LANGUAGE_LABELS = { java: 'Java', python: 'Python', javascript: 'JavaScript', cpp: 'C++', c: 'C', go: 'Go', csharp: 'C#', typescript: 'TypeScript' };
-  const availableEditorLanguages = EDITOR_LANGUAGE_ORDER;
+  // The server lists the languages verified for this problem; offer only those.
+  const problemLanguages = problem?.available_languages;
+  const availableEditorLanguages = useMemo(() => {
+    if (!Array.isArray(problemLanguages) || problemLanguages.length === 0) return EDITOR_LANGUAGE_ORDER;
+    const offered = EDITOR_LANGUAGE_ORDER.filter((lang) => problemLanguages.includes(lang));
+    return offered.length > 0 ? offered : EDITOR_LANGUAGE_ORDER;
+  }, [problemLanguages]);
   const isRuntimeAvailable = (lang) => runtimes && runtimes[lang] === true;
   useEffect(() => {
-    if (!runtimes || typeof runtimes !== 'object') return;
-    // Only auto-switch if current language is invalid (e.g. from old storage)
-    if (!EDITOR_LANGUAGE_ORDER.includes(language)) {
-      setLanguage(EDITOR_LANGUAGE_ORDER[0] || 'java');
+    // Auto-switch only when the current language is not offered (old draft, or not verified for this problem).
+    if (!problem || availableEditorLanguages.includes(language)) return;
+    const next = availableEditorLanguages[0] || 'java';
+    const starter = getStarterCode(next);
+    setLanguage(next);
+    if (starter) {
+      setSolutionTabs((prev) => {
+        const tabs = [...prev];
+        if (tabs[activeSolutionIndex]) tabs[activeSolutionIndex] = { ...tabs[activeSolutionIndex], code: starter };
+        return tabs;
+      });
+      setCode(starter);
     }
-  }, [runtimes, language]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availableEditorLanguages, language]);
   const getLanguageLabel = (lang) => LANGUAGE_LABELS[lang] || (lang ? lang.charAt(0).toUpperCase() + lang.slice(1) : '');
 
   const visibleTestCases = (problem?.test_cases ?? []).filter((tc) => !tc.is_hidden);
@@ -540,7 +571,7 @@ const ProblemSolvePage = () => {
                   onMoveTo={setAiPanelPosition}
                 />
               </Panel>
-              <PanelResizeHandle withHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
+              <PanelResizeHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
             </>
           )}
           <Panel defaultSize={aiPanelOpen && (aiPanelPosition === 'left' || aiPanelPosition === 'right') ? 33.33 : 40} minSize={20} maxSize={50} className="flex flex-col min-w-0">
@@ -822,10 +853,13 @@ const ProblemSolvePage = () => {
                                 go: approach.code_go,
                                 csharp: approach.code_csharp,
                                 c: approach.code_c,
+                                // TypeScript is judged with the JavaScript contract, so it shows the same code.
+                                typescript: approach.code_typescript || approach.code_javascript,
                               };
-                              const langOrder = ['python', 'java', 'cpp', 'javascript', 'go', 'csharp', 'c'];
+                              const langLabel = (l) => ({ cpp: 'C++', csharp: 'C#', javascript: 'JavaScript', typescript: 'TypeScript' }[l] || l.charAt(0).toUpperCase() + l.slice(1));
+                              const langOrder = ['python', 'java', 'cpp', 'javascript', 'typescript', 'go', 'csharp', 'c'];
                               const availableLangs = langOrder.filter((l) => codeByLang[l]);
-                              const allLangs = ['python', 'java', 'cpp', 'javascript', 'go', 'csharp'];
+                              const allLangs = langOrder;
                               const hasAnyCode = availableLangs.length > 0;
                               const effectiveLang = allLangs.includes(solutionCodeLang) ? solutionCodeLang : (availableLangs[0] || 'python');
                               if (!hasAnyCode) return null;
@@ -848,7 +882,7 @@ const ProblemSolvePage = () => {
                                           <SelectContent>
                                             {allLangs.map((l) => (
                                               <SelectItem key={l} value={l}>
-                                                {l === 'cpp' ? 'C++' : l === 'csharp' ? 'C#' : l.charAt(0).toUpperCase() + l.slice(1)}
+                                                {langLabel(l)}
                                                 {!codeByLang[l] ? ' (—)' : ''}
                                               </SelectItem>
                                             ))}
@@ -889,7 +923,7 @@ const ProblemSolvePage = () => {
                                         </div>
                                       ) : (
                                         <p className="text-sm text-muted-foreground py-4 px-2 rounded-lg bg-muted/20 border border-border/50">
-                                          Solution not yet available in {solutionCodeLang === 'cpp' ? 'C++' : solutionCodeLang === 'csharp' ? 'C#' : solutionCodeLang.charAt(0).toUpperCase() + solutionCodeLang.slice(1)}. Choose another language from the dropdown above.
+                                          Solution not yet available in {langLabel(solutionCodeLang)}. Choose another language from the dropdown above.
                                         </p>
                                       )}
                                     </CollapsibleContent>
@@ -1020,7 +1054,7 @@ const ProblemSolvePage = () => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All languages</SelectItem>
-                    {editorLanguageOrder.map((lang) => (
+                    {availableEditorLanguages.map((lang) => (
                       <SelectItem key={lang} value={lang}>{getLanguageLabel(lang)}</SelectItem>
                     ))}
                   </SelectContent>
@@ -1090,7 +1124,7 @@ const ProblemSolvePage = () => {
           </Tabs>
             </div>
           </Panel>
-          <PanelResizeHandle withHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
+          <PanelResizeHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
           {/* Center Panel - Editor + Test Case + Run/Submit */}
           <Panel defaultSize={aiPanelOpen && aiPanelPosition !== 'console' ? 33.33 : 60} minSize={25} maxSize={aiPanelOpen && aiPanelPosition !== 'console' ? 50 : 80} className="flex flex-col min-w-0 min-h-0">
             <PanelGroup direction="vertical" className="flex-1 min-h-0 flex flex-col">
@@ -1210,7 +1244,7 @@ const ProblemSolvePage = () => {
             />
           </div>
               </Panel>
-              <PanelResizeHandle withHandle className="h-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
+              <PanelResizeHandle className="h-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
               <Panel defaultSize={25} minSize={20} className="flex flex-col min-h-0 overflow-hidden">
           {/* Bottom: Test Case | Output + Console (Run/Submit moved to fixed bar below) */}
           <div className="border-t border-border/50 bg-card/30 flex flex-col flex-1 min-h-0 overflow-hidden overflow-y-auto">
@@ -1397,7 +1431,7 @@ const ProblemSolvePage = () => {
               </Panel>
             {aiPanelPosition === 'console' && aiPanelOpen && (
               <>
-                <PanelResizeHandle withHandle className="w-full h-2 bg-border/50 hover:bg-primary/20 data-[resize-handle-active]:bg-primary/30" />
+                <PanelResizeHandle className="w-full h-2 bg-border/50 hover:bg-primary/20 data-[resize-handle-active]:bg-primary/30" />
                 <Panel defaultSize={35} minSize={15} maxSize={60} className="flex flex-col min-h-0 bg-card/20 border-t border-border/50">
                   <AICoachPanel
                     problemId={problemId}
@@ -1426,7 +1460,7 @@ const ProblemSolvePage = () => {
           </Panel>
           {aiPanelPosition === 'right' && aiPanelOpen && (
             <>
-              <PanelResizeHandle withHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
+              <PanelResizeHandle className="w-2 bg-border/50 hover:bg-primary/20 transition-colors data-[resize-handle-active]:bg-primary/30 shrink-0" />
               <Panel defaultSize={33.34} minSize={20} maxSize={50} className="flex flex-col min-h-0 bg-card/20 border-l border-border/50">
                 <AICoachPanel
                   problemId={problemId}

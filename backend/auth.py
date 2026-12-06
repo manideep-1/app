@@ -17,7 +17,18 @@ load_dotenv(ROOT_DIR / '.env')
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
 
-JWT_SECRET = os.environ.get("JWT_SECRET", "your-super-secret-jwt-key-change-in-production")
+# APP_ENV=production turns on the checks a public deployment needs (see docs/hosting.md).
+IS_PRODUCTION = os.environ.get("APP_ENV", "development").strip().lower() in ("production", "prod")
+
+_DEV_JWT_SECRET = "your-super-secret-jwt-key-change-in-production"
+_KNOWN_WEAK_JWT_SECRETS = {_DEV_JWT_SECRET, "change-me-in-production", "changeme", "secret"}
+JWT_SECRET = (os.environ.get("JWT_SECRET") or "").strip() or _DEV_JWT_SECRET
+if IS_PRODUCTION and (JWT_SECRET in _KNOWN_WEAK_JWT_SECRETS or len(JWT_SECRET) < 32):
+    # Tokens signed with a known or short secret can be forged, so refuse to start.
+    raise RuntimeError(
+        "APP_ENV=production requires JWT_SECRET to be a private random value of at least 32 characters. "
+        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+    )
 JWT_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.environ.get("REFRESH_TOKEN_EXPIRE_DAYS", "7"))

@@ -26,22 +26,61 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Access tokens are short-lived (30 min); the backend issues a refresh token at login.
+// Share one in-flight refresh so parallel 401s don't each rotate the token.
+let refreshPromise = null;
+const refreshAccessToken = () => {
+  const refreshToken = localStorage.getItem('refresh_token');
+  if (!refreshToken) return Promise.reject(new Error('No refresh token'));
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${API_BASE}/auth/refresh`, { refresh_token: refreshToken })
+      .then((res) => {
+        localStorage.setItem('access_token', res.data.access_token);
+        if (res.data.refresh_token) localStorage.setItem('refresh_token', res.data.refresh_token);
+        return res.data.access_token;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
+
+const clearSession = () => {
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+};
+
 // Handle auth errors: don't redirect for auth endpoints (login/register/google) so user sees error message
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const url = error.config?.url ?? '';
-    const isAuthEndpoint = /\/auth\/(me|login|register|google|send-signup-otp|verify-signup-otp)/.test(url);
+  async (error) => {
+    const original = error.config || {};
+    const url = original.url ?? '';
+    const isMe = url.includes('/auth/me');
+    const isAuthEndpoint = /\/auth\/(me|login|register|google|refresh|send-signup-otp|verify-signup-otp)/.test(url);
 
-    if (url.includes('/auth/me')) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+    // Expired access token: refresh once and replay the request before giving up on the session.
+    if (error.response?.status === 401 && (isMe || !isAuthEndpoint) && !original._retried && localStorage.getItem('refresh_token')) {
+      original._retried = true;
+      try {
+        const token = await refreshAccessToken();
+        original.headers = original.headers || {};
+        original.headers.Authorization = `Bearer ${token}`;
+        return api(original);
+      } catch (refreshError) {
+        // fall through to the logged-out handling below
+      }
+    }
+
+    if (isMe) {
+      clearSession();
       return Promise.reject(error);
     }
     // On 401, only clear and redirect for protected routes — not for login/register so toast shows
     if (error.response?.status === 401 && !isAuthEndpoint) {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+      clearSession();
       window.location.href = '/login';
     }
     return Promise.reject(error);

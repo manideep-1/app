@@ -1,0 +1,1162 @@
+{
+ "3Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Add and Search Word": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Best Time to Buy and Sell Stock": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Binary Search": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Binary Tree Level Order Traversal": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Binary Tree Maximum Path Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Climbing Stairs": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Clone Graph": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Coin Change": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Combination Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Container With Most Water": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Contains Duplicate": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Continuous Subarray Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Count Primes": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Count of Smaller Numbers After Self": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Course Schedule": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Decode Ways": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Edit Distance": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Evaluate Reverse Polish Notation": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Find First and Last Position of Element in Sorted Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Find Median from Data Stream": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Find Minimum in Rotated Sorted Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Find the Duplicate Number": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "First Bad Version": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Generate Parentheses": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Group Anagrams": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Happy Number": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "House Robber": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Implement Queue using Stacks": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Implement Stack using Queues": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Implement Trie": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Insert Interval": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Invert Binary Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Isomorphic Strings": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Jump Game": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Jump Game II": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "K Closest Points to Origin": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Kth Largest Element in an Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "LRU Cache": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Largest Rectangle in Histogram": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Letter Combinations of a Phone Number": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Linked List Cycle": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Common Subsequence": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Consecutive Sequence": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Increasing Subsequence": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Palindromic Substring": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Repeating Character Replacement": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Longest Substring Without Repeating Characters": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Lowest Common Ancestor of a BST": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Maximum Depth of Binary Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Maximum Product Subarray": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Maximum Product of Word Lengths": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Maximum Subarray": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Maximum XOR of Two Numbers in an Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Merge Intervals": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Merge Two Sorted Lists": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Merge k Sorted Lists": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Min Stack": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Minimum Path Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Minimum Window Substring": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Missing Number": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Move Zeroes": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "N-Queens": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "N-Queens II": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Next Permutation": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Number of 1 Bits": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Number of Islands": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Pacific Atlantic Water Flow": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Palindromic Substrings": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Partition Equal Subset Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Partition to K Equal Sum Subsets": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Pascal's Triangle": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Permutations": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Plus One": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Pow(x, n)": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Product of Array Except Self": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Remove Duplicates from Sorted Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Remove Invalid Parentheses": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Remove Nth Node From End of List": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Reorder List": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Reverse Bits": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Reverse Linked List": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Reverse String": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Reverse Words in a String": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Rotate Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Rotate Image": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Same Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Search Insert Position": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Search a 2D Matrix": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Search a 2D Matrix II": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Search in Rotated Sorted Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Serialize and Deserialize Binary Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Set Matrix Zeroes": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Single Number": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Sliding Window Maximum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Sort Colors": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Spiral Matrix": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Sqrt(x)": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Squares of a Sorted Array": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Subarray Sum Equals K": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Subsets": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Symmetric Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Target Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Top K Frequent Elements": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Trapping Rain Water": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Two Sum": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Two Sum II - Input Array Is Sorted": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Unique Binary Search Trees": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Unique Paths": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Valid Anagram": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Valid Palindrome": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Valid Parentheses": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Validate Binary Search Tree": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Word Break": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Word Break II": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ],
+ "Word Search II": [
+  "java",
+  "python",
+  "javascript",
+  "cpp",
+  "c",
+  "go",
+  "csharp",
+  "typescript"
+ ]
+}

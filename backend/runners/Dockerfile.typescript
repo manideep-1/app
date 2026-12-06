@@ -4,7 +4,12 @@ FROM node:20-slim
 RUN useradd -m -u 10000 -s /bin/sh runner
 WORKDIR /workspace
 
-RUN npm install -g ts-node typescript && npx ts-node --version
+# Pin TypeScript 5.x: ts-node 10 uses the JS compiler API (ts.sys), which TypeScript 7 no longer ships.
+RUN npm install -g ts-node@10.9.2 typescript@5.9.3 && npx ts-node --version
+
+# Transpile-only: no @types/node in the sandbox, so type-checking would reject require/process in drivers.
+ENV TS_NODE_TRANSPILE_ONLY=true \
+    TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","target":"es2020","esModuleInterop":true}'
 
 USER runner
 # Code mounted at /workspace/code.ts; driver wraps stdin; run with ts-node
