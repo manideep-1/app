@@ -161,7 +161,7 @@ const DashboardPage = () => {
                 title="Easy Solved"
                 value={progress?.easy_solved || 0}
                 color="primary"
-                subtitle={`${progress?.easy_solved || 0} problems`}
+                subtitle={`${progress?.easy_solved || 0} ${(progress?.easy_solved || 0) === 1 ? 'problem' : 'problems'}`}
               />
               <StatCard
                 icon={<Clock className="w-8 h-8" />}
@@ -245,7 +245,7 @@ const DashboardPage = () => {
               <p className="text-muted-foreground mb-6">
                 {progress?.total_solved === 0
                   ? 'Start solving problems to track your progress'
-                  : `You've solved ${progress?.total_solved} problems. Keep up the momentum!`}
+                  : `You've solved ${progress?.total_solved} ${progress?.total_solved === 1 ? 'problem' : 'problems'}. Keep up the momentum!`}
               </p>
               <Link to="/problems" data-testid="continue-practicing-btn">
                 <Button
