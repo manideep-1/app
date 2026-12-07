@@ -209,7 +209,7 @@ def _local_node_available() -> bool:
 # ---------------------------------------------------------------------------------------------
 LOCAL_MEMORY_MB = int(os.environ.get("LOCAL_EXEC_MEMORY_MB", str(CONTAINER_MEMORY_MB)))
 MAX_OUTPUT_BYTES = int(os.environ.get("EXEC_MAX_OUTPUT_BYTES", str(1024 * 1024)))  # per stream
-MAX_CONCURRENT_EXECUTIONS = max(1, int(os.environ.get("MAX_CONCURRENT_EXECUTIONS", "4")))
+MAX_CONCURRENT_EXECUTIONS = max(1, int(os.environ.get("MAX_CONCURRENT_EXECUTIONS", "2")))
 _execution_slots = threading.BoundedSemaphore(MAX_CONCURRENT_EXECUTIONS)
 
 
@@ -555,6 +555,163 @@ def run_in_docker(
             shutil.rmtree(work_dir, ignore_errors=True)
         except Exception:
             pass
+
+
+# ---------------------------------------------------------------------------------------------
+# Batch mode: one container per Run/Submit. The code is compiled once, then every test case runs
+# in the same container with its own time limit. Starting a container and compiling for every case
+# made a 23-case Java or C# submit take over a minute.
+# ---------------------------------------------------------------------------------------------
+_TS_TRANSPILE = (
+    "const ts=require('typescript'),fs=require('fs');"
+    "const out=ts.transpileModule(fs.readFileSync(process.argv[2],'utf8'),"
+    "{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true},"
+    "reportDiagnostics:true});"
+    "const errs=(out.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error);"
+    "if(errs.length){for(const d of errs)console.error(ts.flattenDiagnosticMessageText(d.messageText,'\\n'));process.exit(1);}"
+    "fs.writeFileSync(process.argv[3],out.outputText);"
+)
+
+# language -> (compile command or None, run command, compile time budget in seconds); {w} = workspace
+_BATCH_COMMANDS = {
+    Language.PYTHON: (None, "python3 {w}/code.py", 0),
+    Language.JAVASCRIPT: (None, "node {w}/code.js", 0),
+    Language.TYPESCRIPT: ('NODE_PATH="$(npm root -g)" node {w}/_tsc.js {w}/code.ts {w}/code.js',
+                          "node {w}/code.js", 30),
+    Language.JAVA: ("mkdir -p {w}/cls && javac -encoding UTF-8 -d {w}/cls {w}/Main.java",
+                    "java -Xss64m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -cp {w}/cls Main", 40),
+    Language.CPP: ("g++ -std=c++17 -O2 -o {w}/a.out {w}/code.cpp", "{w}/a.out", 40),
+    Language.C: ("gcc -O2 -o {w}/a.out {w}/code.c -lm", "{w}/a.out", 30),
+    Language.GO: ("go build -o {w}/a.out {w}/main.go", "{w}/a.out", 60),
+    Language.CSHARP: ("cp {w}/Program.cs /app/Program.cs && "
+                      "dotnet build /app/App.csproj --no-restore -c Release -nologo -v q -o {w}/bin",
+                      # W^X double-mapping uses a memory-backed file that the output-size limit would block
+                      "env DOTNET_EnableWriteXorExecute=0 DOTNET_TieredPGO=0 dotnet {w}/bin/App.dll", 60),
+}
+# Per-case time limit (seconds) for the run step only; compiling is not counted.
+_BATCH_RUN_TIMEOUT = {Language.JAVA: 4, Language.CSHARP: 4, Language.TYPESCRIPT: 3}
+_BATCH_MAX_TOTAL_SEC = int(os.environ.get("BATCH_MAX_TOTAL_SEC", "85"))  # stay under the 100 s proxy limit
+_BATCH_OUTPUT_BLOCKS = 8192  # ulimit -f for user code: 4-8 MB, enough for any expected output
+
+
+def _batch_script(language: Language, w: str, run_timeout: int) -> str:
+    compile_cmd, run_cmd, _ = _BATCH_COMMANDS[language]
+    lines = [
+        "export DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 "
+        "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1 DOTNET_CLI_HOME=/tmp",
+        f"cd {w}",
+    ]
+    if compile_cmd:
+        lines.append(f"if ! ( {compile_cmd.format(w=w)} ) > {w}/compile.txt 2>&1; then exit 3; fi")
+    lines.append(
+        f'for f in {w}/in/*; do n="${{f##*/}}"; read s _ < /proc/uptime; '
+        f"( ulimit -f {_BATCH_OUTPUT_BLOCKS}; exec timeout -k 1 {run_timeout} {run_cmd.format(w=w)} ) "
+        f'< "$f" > "{w}/out/$n" 2> "{w}/err/$n"; rc=$?; read e _ < /proc/uptime; '
+        f'echo "$rc $s $e" > "{w}/rc/$n"; '
+        # Stop after a time-out: the remaining cases would most likely time out too.
+        f'if [ $rc -eq 124 ] || [ $rc -eq 143 ] || [ $rc -eq 137 ]; then exit 0; fi; done'
+    )
+    return "\n".join(lines)
+
+
+def batch_available(language: Language) -> bool:
+    image = RUNNER_IMAGES.get(language)
+    return bool(image) and language in _BATCH_COMMANDS and _docker_available() and _image_available(image)
+
+
+def run_batch_in_docker(code: str, inputs: list, language: Language, timeout_sec: int = EXECUTION_TIMEOUT_SEC) -> dict:
+    """Compile once and run every input in one container.
+
+    Returns {"compile_error": str or None, "cases": [...]} where each case is None (not run, because an
+    earlier case timed out or the overall limit was hit) or a dict with stdout, stderr, exit_code,
+    runtime_ms and time_limit_exceeded / memory_limit_exceeded flags.
+    """
+    image = RUNNER_IMAGES[language]
+    run_timeout = max(timeout_sec + 1, _BATCH_RUN_TIMEOUT.get(language, 0))
+    compile_budget = _BATCH_COMMANDS[language][2]
+    base_dir = os.environ.get(RUNNER_WORKSPACE_ENV) or _default_host_base_dir()
+    work_dir = tempfile.mkdtemp(prefix="ifelse_batch_", dir=base_dir)
+    container_name = f"ifelse-batch-{uuid.uuid4().hex[:16]}"
+    use_shared_volume = bool(os.environ.get(RUNNER_VOLUME_ENV))
+    w = f"/workspace/{os.path.basename(work_dir)}" if use_shared_volume else "/workspace"
+    try:
+        for sub in ("in", "out", "err", "rc"):
+            _ensure_dir(os.path.join(work_dir, sub), 0o777)
+        with open(os.path.join(work_dir, RUNNER_SOURCE_FILES[language]), "w") as f:
+            f.write(code)
+        if language == Language.TYPESCRIPT:
+            with open(os.path.join(work_dir, "_tsc.js"), "w") as f:
+                f.write(_TS_TRANSPILE)
+        for i, data in enumerate(inputs):
+            with open(os.path.join(work_dir, "in", f"{i:04d}"), "w") as f:
+                f.write(data if (data or "").endswith("\n") else (data or "") + "\n")
+        os.chmod(work_dir, 0o777)
+
+        cmd = [
+            "docker", "run", "--rm", "--name", container_name,
+            "-v", (f"{os.environ.get(RUNNER_VOLUME_ENV)}:/workspace" if use_shared_volume else f"{work_dir}:/workspace"),
+            "--network=none",
+            f"--memory={CONTAINER_MEMORY_MB}m", f"--memory-swap={CONTAINER_MEMORY_MB}m",
+            f"--cpus={CONTAINER_CPUS}", f"--pids-limit={CONTAINER_PIDS_LIMIT}",
+            "--tmpfs", "/tmp:rw,exec,nosuid,size=128m",
+            "--security-opt=no-new-privileges", "--user=10000:10000",
+        ]
+        if language != Language.CSHARP:  # dotnet build writes into /app/obj
+            cmd += ["--read-only"]
+        if language == Language.GO:
+            if use_shared_volume:
+                go_cache = "/workspace/.go-cache"
+                _ensure_dir(os.path.join(base_dir, ".go-cache"), 0o777)
+            else:
+                host_cache = os.environ.get(GO_RUNNER_CACHE_DIR_ENV) or os.path.join(_default_host_base_dir(), "ifelse_go_cache")
+                _ensure_dir(host_cache, 0o777)
+                cmd += ["-v", f"{host_cache}:/gocache"]
+                go_cache = "/gocache"
+            cmd += ["-e", f"GOCACHE={go_cache}", "-e", "GOTMPDIR=/tmp", "-e", "HOME=/tmp"]
+        cmd += ["--entrypoint", "sh", image, "-c", _batch_script(language, w, run_timeout)]
+
+        overall = min(_BATCH_MAX_TOTAL_SEC, compile_budget + len(inputs) * (run_timeout + 1) + 10)
+        logger.info("Running batch container language=%s cases=%d limit=%ds", language.value, len(inputs), overall)
+        exit_code = None
+        try:
+            with _execution_slots:
+                proc = subprocess.run(cmd, capture_output=True, timeout=overall)
+                exit_code = proc.returncode
+        except subprocess.TimeoutExpired:
+            logger.warning("Batch container hit the overall limit language=%s", language.value)
+        finally:
+            subprocess.run(["docker", "rm", "-f", container_name], capture_output=True, timeout=10)
+
+        if exit_code == 3:
+            msg = _read_capped(os.path.join(work_dir, "compile.txt")).strip()
+            msg = "\n".join(l for l in msg.splitlines() if l.strip() != CSHARP_WORKLOAD_NOTICE)
+            if language == Language.CSHARP:  # dotnet build repeats each error; keep the error lines
+                errs = list(dict.fromkeys(l.strip() for l in msg.splitlines() if "error" in l.lower()))
+                msg = "\n".join(errs) or msg
+            return {"compile_error": msg[-4000:] or "Compilation failed", "cases": [None] * len(inputs)}
+
+        cases = []
+        for i in range(len(inputs)):
+            name = f"{i:04d}"
+            try:
+                with open(os.path.join(work_dir, "rc", name)) as f:
+                    rc_s, start_s, end_s = f.read().split()
+                rc, runtime_s = int(rc_s), max(0.0, float(end_s) - float(start_s))
+            except Exception:
+                cases.append(None)
+                continue
+            timed_out = rc in (124, 143) or (rc == 137 and runtime_s >= run_timeout - 0.05)
+            cases.append({
+                "stdout": _read_capped(os.path.join(work_dir, "out", name)),
+                "stderr": _read_capped(os.path.join(work_dir, "err", name)),
+                "exit_code": rc,
+                "runtime_ms": round(runtime_s * 1000, 2),
+                "time_limit_exceeded": timed_out,
+                "memory_limit_exceeded": rc == 137 and not timed_out,
+            })
+        return {"compile_error": None, "cases": cases}
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
 
 
 def _image_available(image: str) -> bool:

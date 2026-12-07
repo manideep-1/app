@@ -10,6 +10,8 @@ from typing import Dict, Any, List
 from models import Language, SubmissionStatus, TestCase
 
 from docker_executor import (
+    batch_available,
+    run_batch_in_docker,
     run_in_docker,
     get_runner_images_status,
     EXECUTION_TIMEOUT_SEC,
@@ -84,6 +86,9 @@ class CodeExecutor:
         if not runtimes.get(language.value, False):
             return self._runtime_unavailable_result(language, test_cases, total)
 
+        if batch_available(language):
+            return self._execute_batch(code, language, test_cases, checker)
+
         total_runtime_ms = 0.0
         for idx, test_case in enumerate(test_cases):
             run_code = code
@@ -146,6 +151,78 @@ class CodeExecutor:
         else:
             status = SubmissionStatus.WRONG_ANSWER
 
+        return {
+            "status": status,
+            "passed": passed,
+            "total": total,
+            "test_results": results,
+            "runtime": round(total_runtime_ms, 2),
+            "memory": None,
+        }
+
+    def _execute_batch(self, code: str, language: Language, test_cases: List[TestCase], checker) -> Dict[str, Any]:
+        """Run all cases in one container (compile once). Same result shape as the per-case path."""
+        run_code = code
+        if language in (Language.JAVASCRIPT, Language.TYPESCRIPT) and ("readline" not in code and "process.stdin" not in code):
+            run_code = _wrap_javascript_stdin(code)
+        batch = run_batch_in_docker(run_code, [tc.input or "" for tc in test_cases], language, timeout_sec=self.timeout)
+        total = len(test_cases)
+        if batch["compile_error"]:
+            msg = f"Compilation Error:\n{batch['compile_error']}"
+            return {
+                "status": SubmissionStatus.COMPILE_ERROR,
+                "passed": 0,
+                "total": total,
+                "test_results": [self._result_row(i, tc, msg, False, 0) for i, tc in enumerate(test_cases)],
+                "runtime": 0,
+                "memory": None,
+            }
+
+        results, passed, total_runtime_ms, stopped = [], 0, 0.0, None
+        for idx, (tc, case) in enumerate(zip(test_cases, batch["cases"])):
+            if case is None:
+                results.append(self._result_row(idx, tc, stopped or "Time Limit Exceeded", False, 0))
+                continue
+            total_runtime_ms += case["runtime_ms"]
+            if case["time_limit_exceeded"]:
+                results.append(self._result_row(idx, tc, "Time Limit Exceeded", False, case["runtime_ms"]))
+                stopped = "Not run: stopped after Time Limit Exceeded"
+                continue
+            if case["memory_limit_exceeded"]:
+                results.append(self._result_row(idx, tc, "Memory Limit Exceeded", False, case["runtime_ms"]))
+                stopped = "Not run: stopped after Memory Limit Exceeded"
+                continue
+            if case["exit_code"] != 0:
+                err = (case["stderr"] or "").strip() or (case["stdout"] or "").strip() or f"exit code {case['exit_code']}"
+                if case["exit_code"] == 153:  # SIGXFSZ
+                    err = "Output Limit Exceeded"
+                results.append(self._result_row(idx, tc, f"Runtime Error: {err}", False, case["runtime_ms"]))
+                continue
+            output_clean = (case["stdout"] or "").strip()
+            is_custom = (tc.expected_output or "").strip() == "__CUSTOM_OUTPUT_ONLY__"
+            if is_custom:
+                is_correct = True
+            else:
+                expected_clean = (tc.expected_output or "").strip()
+                is_correct, _ = compare_outputs(output_clean, expected_clean)
+                if not is_correct and checker is not None:
+                    try:
+                        is_correct = bool(checker(tc.input or "", output_clean, expected_clean))
+                    except Exception:
+                        is_correct = False
+            passed += is_correct
+            results.append(self._result_row(idx, tc, output_clean, is_correct, case["runtime_ms"]))
+
+        if passed == total:
+            status = SubmissionStatus.ACCEPTED
+        elif any(r["output"] == "Time Limit Exceeded" for r in results):
+            status = SubmissionStatus.TIME_LIMIT_EXCEEDED
+        elif any(r["output"] == "Memory Limit Exceeded" for r in results):
+            status = SubmissionStatus.MEMORY_LIMIT_EXCEEDED
+        elif any((r["output"] or "").startswith("Runtime Error") for r in results):
+            status = SubmissionStatus.RUNTIME_ERROR
+        else:
+            status = SubmissionStatus.WRONG_ANSWER
         return {
             "status": status,
             "passed": passed,
