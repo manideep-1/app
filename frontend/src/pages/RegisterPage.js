@@ -10,6 +10,21 @@ import { toast } from 'sonner';
 
 const OTP_LENGTH = 6;
 const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+const PASSWORD_RULE = '8-128 characters, with an uppercase letter, a lowercase letter and a number.';
+
+// Same rules as the backend (server.py _validate_user_profile_fields / _validate_password_strength).
+const signupFormError = ({ username, full_name, password }) => {
+  const uname = username.trim();
+  if (uname.length < 3 || uname.length > 30) return 'Username must be 3-30 characters.';
+  if (!/^[A-Za-z0-9_]+$/.test(uname)) return 'Username can contain only letters, numbers, and underscore.';
+  if (full_name.length > 80) return 'Full name cannot exceed 80 characters.';
+  const pwd = password.trim();
+  if (pwd.length < 8 || pwd.length > 128) return 'Password must be 8-128 characters long.';
+  if (!/[A-Z]/.test(pwd) || !/[a-z]/.test(pwd) || !/\d/.test(pwd)) {
+    return 'Password must include uppercase, lowercase, and a number.';
+  }
+  return null;
+};
 
 const RegisterPage = () => {
   const [step, setStep] = useState(1);
@@ -28,10 +43,19 @@ const RegisterPage = () => {
 
   const handleSendOtp = async (e) => {
     e.preventDefault();
+    const formError = signupFormError(formData);
+    if (formError) {
+      toast.error(formError);
+      return;
+    }
     setLoading(true);
     setDevOtp(null);
     try {
-      const data = await sendSignupOtp(formData.email);
+      const data = await sendSignupOtp(formData.email, {
+        username: formData.username.trim(),
+        password: formData.password,
+        full_name: formData.full_name,
+      });
       if (data?.dev_otp) {
         setDevOtp(data.dev_otp);
         toast.success(`Email not configured. Use this code: ${data.dev_otp}`);
@@ -172,6 +196,7 @@ const RegisterPage = () => {
                   data-testid="password-input"
                   className="bg-input/50 border-input focus:border-primary focus:ring-primary/30"
                 />
+                <p className="text-xs text-muted-foreground" data-testid="password-rule">{PASSWORD_RULE}</p>
               </div>
               <Button
                 type="submit"

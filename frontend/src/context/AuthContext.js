@@ -64,8 +64,8 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const sendSignupOtp = async (email) => {
-    const response = await api.post('/auth/send-signup-otp', { email });
+  const sendSignupOtp = async (email, details = {}) => {
+    const response = await api.post('/auth/send-signup-otp', { email, ...details });
     return response.data;
   };
 

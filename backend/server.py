@@ -580,6 +580,13 @@ async def send_signup_otp(body: SendSignupOtpRequest, database=Depends(get_db)):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Email already registered",
         )
+    # Reject bad signup details now, so nobody gets a code for a form that will fail at verification.
+    if body.username is not None:
+        _validate_user_profile_fields(body.username, body.full_name)
+        if await database.users.find_one({"username": body.username}):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Username already taken")
+    if body.password is not None:
+        _validate_password_strength(body.password)
     otp = generate_otp()
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=get_otp_expire_minutes())
     await database.pending_signups.delete_many({"email": email_normalized})

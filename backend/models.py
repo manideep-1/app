@@ -71,6 +71,10 @@ class ChangePasswordRequest(BaseModel):
 
 class SendSignupOtpRequest(BaseModel):
     email: EmailStr
+    # Optional so older clients keep working; when sent, they are checked before any code is emailed.
+    username: Optional[str] = None
+    password: Optional[str] = None
+    full_name: Optional[str] = None
 
 
 class VerifySignupOtpRequest(BaseModel):
