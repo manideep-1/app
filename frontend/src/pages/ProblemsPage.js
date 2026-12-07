@@ -295,6 +295,20 @@ const ProblemsPage = () => {
                 If Else
               </span>
             </Link>
+            {!user ? (
+              <div className="flex items-center gap-4">
+                <Link to="/login" data-testid="nav-login-link">
+                  <Button variant="outline" className="border-input hover:bg-accent hover:text-accent-foreground">
+                    Login
+                  </Button>
+                </Link>
+                <Link to="/register" data-testid="nav-register-link">
+                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    Get Started
+                  </Button>
+                </Link>
+              </div>
+            ) : (
             <div className="flex items-center gap-4">
               <Link to="/my-plan" data-testid="nav-my-plan-link">
                 <Button variant="ghost" className="text-muted-foreground hover:text-foreground">
@@ -323,6 +337,7 @@ const ProblemsPage = () => {
                 Logout
               </Button>
             </div>
+            )}
           </div>
         </div>
       </nav>
