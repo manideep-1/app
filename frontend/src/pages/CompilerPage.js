@@ -59,6 +59,40 @@ int main() {
     return 0;
 }
 `,
+  typescript: `// Variable 'input' contains the full stdin as string
+const lines: string[] = input.trim().split('\\n');
+console.log("Input:", lines.join(' '));
+// Your code here
+`,
+  go: `package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	for scanner.Scan() {
+		fmt.Println(scanner.Text())
+	}
+}
+`,
+  csharp: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        string line;
+        while ((line = Console.ReadLine()) != null)
+        {
+            Console.WriteLine(line);
+        }
+    }
+}
+`,
 };
 
 const LANG_EDITOR = {
@@ -67,6 +101,9 @@ const LANG_EDITOR = {
   java: 'java',
   cpp: 'cpp',
   c: 'c',
+  typescript: 'typescript',
+  go: 'go',
+  csharp: 'csharp',
 };
 
 const CompilerPage = () => {
@@ -144,6 +181,9 @@ const CompilerPage = () => {
               <SelectItem value="java">Java</SelectItem>
               <SelectItem value="cpp">C++</SelectItem>
               <SelectItem value="c">C</SelectItem>
+              <SelectItem value="typescript">TypeScript</SelectItem>
+              <SelectItem value="go">Go</SelectItem>
+              <SelectItem value="csharp">C#</SelectItem>
             </SelectContent>
           </Select>
           <Button

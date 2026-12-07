@@ -13,6 +13,8 @@ const DashboardPage = () => {
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedYear, setSelectedYear] = useState(currentYear);
+  // Number of problems per difficulty, from /problems/meta (used as the progress bar totals).
+  const [difficultyTotals, setDifficultyTotals] = useState(null);
   const { user, loading: authLoading, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -24,6 +26,9 @@ const DashboardPage = () => {
     }
     fetchProgress();
     fetchActivity(selectedYear);
+    api.get('/problems/meta')
+      .then((res) => { if (res.data?.difficulties) setDifficultyTotals(res.data.difficulties); })
+      .catch(() => {});
   }, [user, authLoading, navigate, selectedYear]);
 
   useEffect(() => {
@@ -214,19 +219,19 @@ const DashboardPage = () => {
                 <ProgressBar
                   label="Easy"
                   value={progress?.easy_solved || 0}
-                  total={100}
+                  total={difficultyTotals?.easy || 0}
                   color="green"
                 />
                 <ProgressBar
                   label="Medium"
                   value={progress?.medium_solved || 0}
-                  total={100}
+                  total={difficultyTotals?.medium || 0}
                   color="yellow"
                 />
                 <ProgressBar
                   label="Hard"
                   value={progress?.hard_solved || 0}
-                  total={50}
+                  total={difficultyTotals?.hard || 0}
                   color="red"
                 />
               </div>
@@ -377,7 +382,7 @@ const StatCard = ({ icon, title, value, color, subtitle }) => {
 };
 
 const ProgressBar = ({ label, value, total, color }) => {
-  const percentage = Math.min((value / total) * 100, 100);
+  const percentage = total > 0 ? Math.min((value / total) * 100, 100) : 0;
   
   const colorClasses = {
     green: 'bg-green-500',

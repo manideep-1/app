@@ -34,7 +34,7 @@ from auth import (
     create_refresh_token, get_current_user, get_current_admin_user, security, get_user_id_from_refresh_token,
     IS_PRODUCTION,
 )
-from code_executor import CodeExecutor, get_available_runtimes
+from code_executor import CodeExecutor, get_available_runtimes, _wrap_javascript_stdin
 from answer_checkers import get_checker
 from docker_executor import run_in_docker
 from signature_validator import validate_signature
@@ -834,17 +834,21 @@ async def get_current_user_info(database=Depends(get_db), credentials=Depends(se
 @api_router.get("/problems/meta")
 async def get_problems_meta(database=Depends(get_db)):
     """Return distinct tags and companies with counts for filter chips."""
-    cursor = database.problems.find({}, {"tags": 1, "companies": 1})
+    cursor = database.problems.find({}, {"tags": 1, "companies": 1, "difficulty": 1})
     tag_counts = {}
     company_counts = {}
+    difficulty_counts = {"easy": 0, "medium": 0, "hard": 0}
     async for doc in cursor:
+        d = str(doc.get("difficulty") or "").lower()
+        if d in difficulty_counts:
+            difficulty_counts[d] += 1
         for t in doc.get("tags") or []:
             tag_counts[t] = tag_counts.get(t, 0) + 1
         for c in doc.get("companies") or []:
             company_counts[c] = company_counts.get(c, 0) + 1
     tags = [{"name": t, "count": tag_counts[t]} for t in sorted(tag_counts.keys())]
     companies = [{"name": c, "count": company_counts[c]} for c in sorted(company_counts.keys())]
-    return {"tags": tags, "companies": companies}
+    return {"tags": tags, "companies": companies, "difficulties": difficulty_counts}
 
 
 @api_router.get("/runtimes")
@@ -1327,9 +1331,15 @@ async def run_playground(
     try:
         import time
         start = time.time()
+        run_code = body.code
+        if body.language in (Language.JAVASCRIPT, Language.TYPESCRIPT) and (
+            "readline" not in run_code and "process.stdin" not in run_code
+        ):
+            # Same as problem runs: the compiler templates read stdin through an `input` variable.
+            run_code = _wrap_javascript_stdin(run_code)
         output = await run_in_threadpool(
             code_executor._run_code,
-            body.code,
+            run_code,
             body.input or "",
             body.language,
         )
