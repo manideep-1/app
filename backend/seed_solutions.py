@@ -1069,8 +1069,9 @@ def _load_generated_solution_override(title: str):
     slug = _slug_title(title)
     path = _GENERATED_SOLUTIONS_DIR / f"{slug}.json"
     if not path.exists():
-        _GENERATED_SOLUTIONS_CACHE[title] = None
-        return None
+        import extra_problems
+        _GENERATED_SOLUTIONS_CACHE[title] = extra_problems.solution_payload(title)
+        return _GENERATED_SOLUTIONS_CACHE[title]
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):

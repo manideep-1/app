@@ -483,4 +483,8 @@ PROBLEM_HINTS = {
 
 def get_hints_for_problem(title: str):
     """Return problem-specific hints if available, else None (caller can keep existing)."""
-    return PROBLEM_HINTS.get(title)
+    hints = PROBLEM_HINTS.get(title)
+    if hints is None:
+        import extra_problems
+        hints = extra_problems.hints_for(title)
+    return hints

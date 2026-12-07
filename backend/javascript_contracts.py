@@ -375,3 +375,8 @@ import javascript_contract_defs_a  # noqa: E402,F401
 import javascript_contract_defs_b  # noqa: E402,F401
 import javascript_contract_defs_c  # noqa: E402,F401
 import javascript_contract_defs_d  # noqa: E402,F401
+
+# Problems defined by a single spec (extra_problems/batch_*.py).
+import sys as _sys  # noqa: E402
+import extra_problems as _extra_problems  # noqa: E402
+_extra_problems.register_contracts("javascript", _sys.modules[__name__])
