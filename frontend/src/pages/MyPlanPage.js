@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ArrowLeft, Loader2, RefreshCw, Target, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { DIFFICULTY_BG, DIFFICULTY_COLORS } from '@/utils/constants';
+import { PracticeBank } from '@/components/CoachCanvas';
 
 const STATUS_LABEL = {
   not_started: 'Not started',
@@ -29,6 +30,7 @@ export default function MyPlanPage() {
   const [plan, setPlan] = useState(null);
   const [updatingProblemId, setUpdatingProblemId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [bankKey, setBankKey] = useState(0);
 
   const loadPlan = async () => {
     setLoading(true);
@@ -58,6 +60,7 @@ export default function MyPlanPage() {
     try {
       const { data } = await api.patch(`coach/my-plan/problems/${planProblemId}`, { status });
       setPlan(data?.plan || null);
+      setBankKey((k) => k + 1);
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Failed to update plan progress');
     } finally {
@@ -220,6 +223,12 @@ export default function MyPlanPage() {
                 </Card>
               ))}
             </div>
+
+            <Card className="border-border/60 bg-card/20">
+              <CardContent className="pt-6">
+                <PracticeBank refreshKey={bankKey} />
+              </CardContent>
+            </Card>
           </>
         )}
       </div>

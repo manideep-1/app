@@ -56,22 +56,36 @@ KNOWN_COMPANIES = [
     "Twitter",
 ]
 
+# Tags must match the catalog's real (lower-cased) tag names, e.g. "depth-first search", "heap (priority queue)".
+# Order matters: a problem's primary topic (for the practice bank) is the first blueprint whose tags it carries,
+# so specific topics come before the broad "Arrays & Strings" bucket.
 TOPIC_BLUEPRINTS: List[Dict[str, Any]] = [
     {"focus": "Arrays & Strings", "tags": {"array", "string"}},
-    {"focus": "Hashing", "tags": {"hash table"}},
+    {"focus": "Hashing", "tags": {"hash table", "counting", "hash function"}},
     {"focus": "Two Pointers", "tags": {"two pointers"}},
     {"focus": "Sliding Window", "tags": {"sliding window"}},
-    {"focus": "Stack & Queue", "tags": {"stack", "queue", "deque"}},
+    {"focus": "Stack & Queue", "tags": {"stack", "queue", "deque", "monotonic stack", "monotonic queue"}},
     {"focus": "Binary Search", "tags": {"binary search"}},
     {"focus": "Linked List", "tags": {"linked list"}},
-    {"focus": "Trees", "tags": {"tree", "binary tree", "bst"}},
-    {"focus": "Graphs", "tags": {"graph", "bfs", "dfs", "topological sort"}},
-    {"focus": "Dynamic Programming", "tags": {"dynamic programming"}},
+    {"focus": "Trees", "tags": {"tree", "binary tree", "bst", "binary search tree"}},
+    {"focus": "Graphs", "tags": {"graph", "bfs", "dfs", "breadth-first search", "depth-first search",
+                                 "topological sort", "union find", "shortest path", "minimum spanning tree"}},
+    {"focus": "Dynamic Programming", "tags": {"dynamic programming", "memoization"}},
     {"focus": "Greedy", "tags": {"greedy"}},
-    {"focus": "Heap & Priority Queue", "tags": {"heap"}},
-    {"focus": "Intervals", "tags": {"intervals"}},
-    {"focus": "Backtracking", "tags": {"backtracking"}},
+    {"focus": "Heap & Priority Queue", "tags": {"heap", "heap (priority queue)"}},
+    {"focus": "Intervals & Sorting", "tags": {"intervals", "sorting", "line sweep", "merge sort"}},
+    {"focus": "Backtracking", "tags": {"backtracking", "recursion"}},
     {"focus": "Trie", "tags": {"trie"}},
+    {"focus": "Math & Bit Manipulation", "tags": {"math", "bit manipulation", "number theory", "combinatorics",
+                                                  "geometry", "bitmask"}},
+    {"focus": "Prefix Sum & Matrix", "tags": {"prefix sum", "matrix", "simulation", "difference array"}},
+]
+
+# Order of topics when grouping the practice bank (most specific first; broad buckets last).
+BANK_TOPIC_PRIORITY = [
+    "Trees", "Linked List", "Trie", "Dynamic Programming", "Graphs", "Backtracking", "Heap & Priority Queue",
+    "Binary Search", "Sliding Window", "Two Pointers", "Stack & Queue", "Intervals & Sorting", "Greedy",
+    "Prefix Sum & Matrix", "Math & Bit Manipulation", "Hashing", "Arrays & Strings",
 ]
 
 TOPIC_FOCUS_BY_KEYWORD = {
@@ -86,13 +100,27 @@ TOPIC_FOCUS_BY_KEYWORD = {
     "linked list": "Linked List",
     "tree": "Trees",
     "graph": "Graphs",
+    "bfs": "Graphs",
+    "dfs": "Graphs",
+    "union find": "Graphs",
     "dynamic programming": "Dynamic Programming",
     "dp": "Dynamic Programming",
     "greedy": "Greedy",
     "heap": "Heap & Priority Queue",
-    "interval": "Intervals",
+    "priority queue": "Heap & Priority Queue",
+    "interval": "Intervals & Sorting",
+    "sort": "Intervals & Sorting",
+    "sorting": "Intervals & Sorting",
+    "hashing": "Hashing",
+    "hashmap": "Hashing",
+    "dynamic programing": "Dynamic Programming",
     "backtracking": "Backtracking",
+    "recursion": "Backtracking",
     "trie": "Trie",
+    "math": "Math & Bit Manipulation",
+    "bit": "Math & Bit Manipulation",
+    "prefix": "Prefix Sum & Matrix",
+    "matrix": "Prefix Sum & Matrix",
 }
 
 DIFFICULTY_RATIO_MAP = {
@@ -377,16 +405,100 @@ def _prepare_problem_pool(raw_problems: List[Dict[str, Any]]) -> List[Dict[str, 
         title = str(p.get("title") or "").strip()
         if not pid or not title:
             continue
+        tags_norm = {_norm(t) for t in (p.get("tags") or []) if _norm(t)}
+        if "interval" in title.lower():
+            tags_norm.add("intervals")  # the catalog has no "intervals" tag; interval problems say so in the title
         out.append(
             {
                 "id": pid,
                 "title": title,
                 "difficulty": _difficulty_value(p.get("difficulty")),
-                "tags_norm": {_norm(t) for t in (p.get("tags") or []) if _norm(t)},
+                "tags_norm": tags_norm,
                 "companies_norm": {_norm(c) for c in (p.get("companies") or []) if _norm(c)},
             }
         )
     return out
+
+
+def primary_topic(tags_norm: set) -> str:
+    """The most specific study topic a problem belongs to (used to group the practice bank)."""
+    tag_sets = {bp["focus"]: bp["tags"] for bp in TOPIC_BLUEPRINTS}
+    for focus in BANK_TOPIC_PRIORITY:
+        if tags_norm & tag_sets[focus]:
+            return focus
+    return "Arrays & Strings"
+
+
+def focus_topics_from_text(text: str) -> List[str]:
+    """Study topics named in free text ("graphs and dp" -> ["Graphs", "Dynamic Programming"])."""
+    lower = f" {_norm(text)} "
+    first_pos: Dict[str, int] = {}
+    for key, focus in TOPIC_FOCUS_BY_KEYWORD.items():
+        m = re.search(rf"(?<![a-z]){re.escape(key)}s?(?![a-z])", lower)
+        if m and m.start() < first_pos.get(focus, 10**9):
+            first_pos[focus] = m.start()
+    return sorted(first_pos, key=first_pos.get)
+
+
+_DIFF_ORDER = {"easy": 0, "medium": 1, "hard": 2}
+
+
+def build_practice_bank(
+    problem_pool: List[Dict[str, Any]],
+    target_company: str = "Generic",
+    focus_topics: Optional[List[str]] = None,
+    exclude_ids: Optional[set] = None,
+    solved_ids: Optional[set] = None,
+    per_topic_limit: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Every catalog problem that serves the goal, grouped by topic and ordered easy -> hard.
+
+    - target_company (not Generic): only problems tagged with that company (falls back to all if none are).
+    - focus_topics: only those topics, in that order; otherwise every topic, weak/most specific first.
+    """
+    exclude_ids = exclude_ids or set()
+    solved_ids = solved_ids or set()
+    company_norm = _norm(target_company)
+    pool = [p for p in problem_pool if p["id"] not in exclude_ids]
+    if company_norm and company_norm != "generic":
+        by_company = [p for p in pool if company_norm in p["companies_norm"]]
+        if by_company:
+            pool = by_company
+
+    groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    if focus_topics:
+        tag_sets = {bp["focus"]: bp["tags"] for bp in TOPIC_BLUEPRINTS}
+        for p in pool:
+            for focus in focus_topics:
+                if p["tags_norm"] & tag_sets.get(focus, set()):
+                    groups[focus].append(p)
+                    break
+        order = list(focus_topics)
+    else:
+        for p in pool:
+            groups[primary_topic(p["tags_norm"])].append(p)
+        order = list(BANK_TOPIC_PRIORITY)
+
+    out_groups = []
+    total = 0
+    for focus in order:
+        items = sorted(groups.get(focus, []), key=lambda p: (_DIFF_ORDER[p["difficulty"]], p["title"].lower()))
+        if not items:
+            continue
+        shown = items[:per_topic_limit] if per_topic_limit else items
+        total += len(shown)
+        out_groups.append(
+            {
+                "topic": focus,
+                "count": len(items),
+                "problems": [
+                    {"problemId": p["id"], "title": p["title"], "difficulty": p["difficulty"],
+                     "solved": p["id"] in solved_ids}
+                    for p in shown
+                ],
+            }
+        )
+    return {"targetCompany": target_company or "Generic", "totalProblems": total, "groups": out_groups}
 
 
 def _select_problems_for_day(
@@ -640,6 +752,7 @@ async def generate_preparation_plan(
         "duration_days": duration_days,
         "daily_hours": daily_hours,
         "difficulty_preference": difficulty_preference,
+        "weak_topics": weak_topics,
         "created_at": now,
         "updated_at": now,
         "is_active": True,
@@ -891,3 +1004,76 @@ async def get_active_plan_assigned_problem_map(database, user_id: str) -> Dict[s
             }
     return out
 
+
+
+async def load_problem_pool(database) -> List[Dict[str, Any]]:
+    raw = await database.problems.find(
+        {},
+        {"_id": 0, "id": 1, "title": 1, "difficulty": 1, "tags": 1, "companies": 1},
+    ).to_list(10000)
+    return _prepare_problem_pool(raw)
+
+
+async def _solved_ids(database, user_id: str) -> set:
+    user_doc = await database.users.find_one({"id": user_id}, {"_id": 0, "solved_problems": 1})
+    return set(user_doc.get("solved_problems") or []) if user_doc else set()
+
+
+async def get_active_plan_bank(database, user_id: str) -> Optional[Dict[str, Any]]:
+    """Practice bank for the active plan: every other catalog problem that serves the plan's goal, by topic."""
+    plan = await database.user_preparation_plans.find_one(
+        {"user_id": user_id, "is_active": True}, {"_id": 0}, sort=[("updated_at", -1)]
+    )
+    if not plan:
+        return None
+    day_ids = [d["id"] for d in await database.user_plan_days.find(
+        {"plan_id": plan["id"]}, {"_id": 0, "id": 1}).to_list(500)]
+    planned = set()
+    if day_ids:
+        planned = {str(x.get("problem_id")) for x in await database.user_plan_problems.find(
+            {"plan_day_id": {"$in": day_ids}}, {"_id": 0, "problem_id": 1}).to_list(5000)}
+    pool = await load_problem_pool(database)
+    bank = build_practice_bank(
+        pool,
+        target_company=plan.get("target_company") or "Generic",
+        exclude_ids=planned,
+        solved_ids=await _solved_ids(database, user_id),
+    )
+    weak_focuses = focus_topics_from_text(" , ".join(plan.get("weak_topics") or []))
+    if weak_focuses:
+        rank = {f: i for i, f in enumerate(weak_focuses)}
+        bank["groups"].sort(key=lambda g: rank.get(g["topic"], len(rank)))
+    bank["planId"] = plan["id"]
+    return bank
+
+
+PRACTICE_INTENT_RE = re.compile(
+    r"\b(crack|master|practi[cs]e|prepare|prep|improve|get better|learn|study|problems?|questions?|"
+    r"get good|strong in|weak (?:at|in)|interview)\b"
+)
+
+
+async def build_problem_set_for_message(database, user_id: str, message: str, limit_per_topic: int = 400
+                                        ) -> Optional[Dict[str, Any]]:
+    """A linked problem set for chat messages like "how do I crack DP for Google?" (None if no topic/company)."""
+    lower = _norm(message)
+    if not PRACTICE_INTENT_RE.search(lower):
+        return None
+    topics = focus_topics_from_text(lower)
+    company = _extract_company_from_text(lower)
+    if not topics and company == "Generic":
+        return None
+    pool = await load_problem_pool(database)
+    bank = build_practice_bank(
+        pool,
+        target_company=company,
+        focus_topics=topics or None,
+        solved_ids=await _solved_ids(database, user_id),
+        per_topic_limit=limit_per_topic,
+    )
+    if not bank["groups"]:
+        return None
+    label = " + ".join(topics) if topics else "All topics"
+    if company != "Generic":
+        label = f"{company}: {label}"
+    return {"type": "problem_set", "title": f"Problems to solve - {label}", **bank}

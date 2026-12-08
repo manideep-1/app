@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Copy, Check } from 'lucide-react';
@@ -66,8 +67,47 @@ function parseContent(text) {
   return parts;
 }
 
-export default function CoachMessageContent({ content }) {
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Split a line so that catalog problem titles become links to the problem page. */
+function linkifyLine(line, linkRegex, idByTitle, keyPrefix) {
+  if (!linkRegex || !line) return line;
+  const out = [];
+  let last = 0;
+  let m;
+  const re = new RegExp(linkRegex.source, 'g');
+  while ((m = re.exec(line)) !== null) {
+    if (m.index > last) out.push(line.slice(last, m.index));
+    out.push(
+      <Link
+        key={`${keyPrefix}-${m.index}`}
+        to={`/problems/${idByTitle[m[0]]}`}
+        className="text-primary underline underline-offset-2 hover:opacity-80"
+      >
+        {m[0]}
+      </Link>
+    );
+    last = m.index + m[0].length;
+  }
+  if (out.length === 0) return line;
+  if (last < line.length) out.push(line.slice(last));
+  return out;
+}
+
+export default function CoachMessageContent({ content, links }) {
   const parts = parseContent(content);
+  const { linkRegex, idByTitle } = useMemo(() => {
+    const list = Array.isArray(links) ? links.filter((l) => l && l.title && l.problemId) : [];
+    if (list.length === 0) return { linkRegex: null, idByTitle: {} };
+    const ids = {};
+    list.forEach((l) => {
+      ids[l.title] = l.problemId;
+    });
+    const titles = Object.keys(ids).sort((a, b) => b.length - a.length).map(escapeRegExp);
+    return { linkRegex: new RegExp(`(?<![\\w])(?:${titles.join('|')})(?![\\w])`), idByTitle: ids };
+  }, [links]);
   return (
     <div className="whitespace-pre-wrap break-words text-sm leading-relaxed">
       {parts.map((part, i) => {
@@ -78,7 +118,7 @@ export default function CoachMessageContent({ content }) {
               {value.split('\n').map((line, j) => (
                 <React.Fragment key={j}>
                   {j > 0 && <br />}
-                  {line}
+                  {linkifyLine(line, linkRegex, idByTitle, `${i}-${j}`)}
                 </React.Fragment>
               ))}
             </span>

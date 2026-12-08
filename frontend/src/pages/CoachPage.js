@@ -5,6 +5,7 @@ import api, { API_BASE } from '@/utils/api';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, MessageSquarePlus, Trash2, Send, Loader2 } from 'lucide-react';
 import CoachMessageContent from '@/components/CoachMessageContent';
+import CoachCanvas from '@/components/CoachCanvas';
 import { toast } from 'sonner';
 
 const COACH_API_BASE_LABEL = API_BASE === '/api' ? 'http://127.0.0.1:8000/api' : API_BASE;
@@ -160,12 +161,20 @@ export default function CoachPage() {
         setCurrentSessionId(sessionId);
         setSessions((prev) => [{ id: sessionId, title: msg.length > 50 ? msg.slice(0, 50) + '…' : msg, created_at: new Date().toISOString() }, ...prev]);
       }
-      setMessages((prev) => [...prev, { role: 'assistant', content: reply || 'No response.', id: `a-${Date.now()}` }]);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: reply || 'No response.',
+          id: `a-${Date.now()}`,
+          canvas: data?.canvas || null,
+          links: data?.links || null,
+        },
+      ]);
       if (action?.type === 'prep_plan_created') {
-        toast.success('Preparation plan created. Redirecting to My Plan...');
-        navigate(action?.redirect_to || '/my-plan');
+        toast.success('Preparation plan created. It is also saved in My Plan.');
       } else if (action?.type === 'prep_plan_exists') {
-        toast.message('You already have an active preparation plan. Open My Plan to continue.');
+        toast.message('You already have an active preparation plan. Say "replace my current plan" to make a new one.');
       }
     } catch (err) {
       const status = err.response?.status;
@@ -260,7 +269,7 @@ export default function CoachPage() {
                 <p className="text-sm mt-1">
                   {problemContext?.title
                     ? `You're in problem context: ${problemContext.title}. Ask for prep strategy, debugging help, or interview-focused guidance.`
-                    : 'Ask about DSA prep, interview strategy, or get a personalized roadmap.'}
+                    : 'Ask about DSA prep or interview strategy. Try "30 day plan for Google, 2 hours per day" for a day-by-day plan, or "how do I crack dynamic programming" for a linked problem list.'}
                 </p>
               </div>
             )}
@@ -270,13 +279,14 @@ export default function CoachPage() {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-xl px-4 py-3 ${
+                  className={`${m.canvas ? 'w-full max-w-[95%]' : 'max-w-[85%]'} min-w-0 rounded-xl px-4 py-3 ${
                     m.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-muted/60 text-foreground border border-border/50'
                   }`}
                 >
-                  <CoachMessageContent content={m.content} />
+                  <CoachMessageContent content={m.content} links={m.links} />
+                  {m.role === 'assistant' && m.canvas && <CoachCanvas canvas={m.canvas} />}
                 </div>
               </div>
             ))}

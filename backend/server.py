@@ -11,7 +11,7 @@ import secrets
 import time
 import uuid
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
 from urllib.parse import quote_plus
@@ -67,7 +67,9 @@ from preparation_plan_service import (
     DEFAULT_DAILY_HOURS,
     DEFAULT_DURATION_DAYS,
     PlanGenerationError,
+    build_problem_set_for_message,
     delete_active_preparation_plan,
+    get_active_plan_bank,
     generate_preparation_plan,
     get_active_plan_assigned_problem_map,
     get_active_preparation_plan,
@@ -1836,6 +1838,50 @@ async def coach_get_my_plan(
     return {"plan": plan}
 
 
+@api_router.get("/coach/my-plan/bank")
+async def coach_get_my_plan_bank(
+    database=Depends(get_db),
+    credentials=Depends(security),
+):
+    """Every other catalog problem that serves the active plan's goal, grouped by topic (easy -> hard)."""
+    current_user = await get_current_user(credentials, database)
+    bank = await get_active_plan_bank(database, current_user.id)
+    return {"bank": bank}
+
+
+_TITLE_LINK_CACHE: Dict[str, Any] = {"count": -1, "regex": None, "ids": {}}
+
+
+async def _problem_links_in_text(database, text: str) -> List[Dict[str, str]]:
+    """Catalog problems whose exact title appears in text, so the chat can link them."""
+    if not text:
+        return []
+    try:
+        count = await database.problems.count_documents({})
+        if count != _TITLE_LINK_CACHE["count"]:
+            docs = await database.problems.find({}, {"_id": 0, "id": 1, "title": 1}).to_list(10000)
+            ids = {d["title"]: d["id"] for d in docs if d.get("title") and d.get("id")}
+            # Skip one-word titles ("Pizza") that would match ordinary prose.
+            titles = sorted((t for t in ids if " " in t.strip()), key=len, reverse=True)
+            _TITLE_LINK_CACHE.update({
+                "count": count,
+                "ids": ids,
+                "regex": re.compile(r"(?<![\w])(" + "|".join(re.escape(t) for t in titles) + r")(?![\w])") if titles else None,
+            })
+        rx = _TITLE_LINK_CACHE["regex"]
+        if rx is None:
+            return []
+        seen: Dict[str, str] = {}
+        for m in rx.finditer(text):
+            t = m.group(1)
+            if t not in seen:
+                seen[t] = _TITLE_LINK_CACHE["ids"][t]
+        return [{"title": t, "problemId": pid} for t, pid in seen.items()]
+    except Exception as e:
+        logger.warning("Coach problem linking failed: %s", e)
+        return []
+
+
 @api_router.get("/coach/my-plan/assigned-map")
 async def coach_get_my_plan_assigned_map(
     database=Depends(get_db),
@@ -1944,16 +1990,21 @@ async def coach_get_session(
         raise HTTPException(status_code=404, detail="Session not found")
     cursor = database.coach_messages.find(
         {"session_id": session_id},
-        {"_id": 0, "id": 1, "role": 1, "content": 1, "created_at": 1},
+        {"_id": 0, "id": 1, "role": 1, "content": 1, "created_at": 1, "canvas": 1, "links": 1},
     ).sort("created_at", 1)
     messages = []
     async for doc in cursor:
-        messages.append({
+        item = {
             "id": doc["id"],
             "role": doc["role"],
             "content": doc["content"],
             "created_at": doc.get("created_at"),
-        })
+        }
+        if doc.get("canvas"):
+            item["canvas"] = doc["canvas"]
+        if doc.get("links"):
+            item["links"] = doc["links"]
+        messages.append(item)
     return {"session": session, "messages": messages}
 
 
@@ -2081,6 +2132,7 @@ async def coach_chat_session(
     reply = None
     action = None
     generated_plan_id = None
+    canvas = None
 
     # If user asks for a prep plan, generate and assign it directly (non-text-only flow).
     plan_request = parse_plan_request_from_message(msg)
@@ -2099,11 +2151,15 @@ async def coach_chat_session(
             generated_plan_id = plan_result.get("planId")
             duration_days = plan_result.get("durationDays")
             target_company = plan_result.get("targetCompany", "Generic")
+            total_planned = sum(len(d.get("problems") or []) for d in plan_result.get("days") or [])
             reply = (
-                f"I've created your {duration_days}-day {target_company} preparation plan. "
-                "You can view it in My Plan."
+                f"I've created your {duration_days}-day {target_company} preparation plan with "
+                f"{total_planned} problems, one focus topic per day. Every problem below links straight to "
+                "its page. Under the plan is a practice bank with every other problem that fits this goal, "
+                "grouped by topic, for when you finish a day early. Tick problems off as you solve them."
             )
             action = {"type": "prep_plan_created", "plan_id": generated_plan_id, "redirect_to": "/my-plan"}
+            canvas = {"type": "plan", "plan_id": generated_plan_id}
         except ActivePlanExistsError as e:
             existing = e.existing_plan or {}
             existing_target = existing.get("target_company") or "current"
@@ -2113,6 +2169,7 @@ async def coach_chat_session(
                 "Say 'replace my current plan' to regenerate it."
             )
             action = {"type": "prep_plan_exists", "plan_id": existing.get("id"), "redirect_to": "/my-plan"}
+            canvas = {"type": "plan", "plan_id": existing.get("id")}
         except PlanGenerationError as e:
             reply = f"I couldn't generate a preparation plan: {str(e)}"
         except Exception as e:
@@ -2145,6 +2202,26 @@ async def coach_chat_session(
 
     reply = reply.strip() or "I couldn't generate a response. Please try again."
 
+    links = []
+    if canvas is None and not problem_context:
+        try:
+            canvas = await build_problem_set_for_message(database, current_user.id, msg)
+        except Exception as e:
+            logger.warning("Coach problem set build failed: %s", e)
+            canvas = None
+    if canvas and canvas.get("type") == "problem_set" and reply.startswith((
+        "The AI coach is temporarily unavailable", "The request took too long", "I couldn't generate",
+    )):
+        # The AI reply failed, but the problem list is still the answer to "what do I solve?".
+        topics = ", ".join(g["topic"] for g in canvas.get("groups") or [])
+        reply = (
+            f"Here are {canvas.get('totalProblems', 0)} problems to work through for {topics}, ordered easy to hard "
+            "within each topic. Solve the easy ones until the pattern feels automatic, then move to mediums, and "
+            "leave the hards for last. Each title below opens the problem."
+        )
+    if canvas is None or canvas.get("type") != "plan":
+        links = await _problem_links_in_text(database, reply)
+
     try:
         asst_msg_id = str(uuid.uuid4())
         await database.coach_messages.insert_one({
@@ -2153,6 +2230,8 @@ async def coach_chat_session(
             "role": "assistant",
             "content": reply,
             "created_at": now,
+            **({"canvas": canvas} if canvas else {}),
+            **({"links": links} if links else {}),
         })
     except Exception as e:
         logger.exception("Coach assistant message insert failed: %s", e)
@@ -2165,6 +2244,10 @@ async def coach_chat_session(
     }
     if action:
         response["action"] = action
+    if canvas:
+        response["canvas"] = canvas
+    if links:
+        response["links"] = links
     if generated_plan_id:
         response["plan_id"] = generated_plan_id
     return response
