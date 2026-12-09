@@ -874,7 +874,7 @@ async def get_problems(
     if company:
         query["companies"] = company
     
-    problems = await database.problems.find(query, {"_id": 0}).to_list(1000)
+    problems = await database.problems.find(query, {"_id": 0}).to_list(None)
     
     for problem in problems:
         if isinstance(problem.get('created_at'), str):
@@ -2665,10 +2665,13 @@ async def startup_validate():
 # With allow_credentials=True, browsers reject allow_origins=['*']. Default to dev origins.
 _cors_origins_raw = os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
 _cors_origins = [o.strip() for o in _cors_origins_raw.split(",") if o.strip()]
+# Optional regex for hosts whose names change per deploy (e.g. every Vercel preview URL of one project).
+_cors_origin_regex = (os.environ.get("CORS_ORIGIN_REGEX") or "").strip() or None
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
     allow_origins=_cors_origins,
+    allow_origin_regex=_cors_origin_regex,
     allow_methods=["*"],
     allow_headers=["*"],
 )
